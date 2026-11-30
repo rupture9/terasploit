@@ -43,6 +43,7 @@ MANIFEST
 # Framework Local Runtime & Dynamic Logs
 # ==============================================================================
 *.db
+*.db-*
 *.log
 .history/
 .terasploit_history
