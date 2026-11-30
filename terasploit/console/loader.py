@@ -503,7 +503,7 @@ class ConsoleLoader:
             self._select_target(item_id, selected, attr_name)
             return
 
-        self.console.datastore.set_value(attr_name, item_id, "module")
+        self.console.datastore.set_value(attr_name, selected[1], "module")
         print_line(f"{attr_name} => {item_id}  ({selected[1]})")
 
     def _parse_option_id(self, value, numeric_label):
