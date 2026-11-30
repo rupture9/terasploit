@@ -66,6 +66,13 @@ NETWORK_OPTIONS = [
         "A proxy chain of format type:host:port[,type:host:port][...]. Supported proxies: socks5, socks5h, sapni, http, socks4",
         OptionType.STRING,
     ),
+    Option(
+        "TIMEOUT",
+        5.0,
+        True,
+        "Connection timeout in seconds",
+        OptionType.FLOAT,
+    ),
 ]
 
 PAYLOAD_OPTIONS = [
