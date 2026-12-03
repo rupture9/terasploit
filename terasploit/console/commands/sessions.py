@@ -247,7 +247,19 @@ class SessionsCommands:
 
         killed = self.console.thread_handler.kill_task(target)
         if killed:
-            success(f"Job {target[:8]} signalled to stop - listener shut down.")
+            success(f"Job {target[:8]} signalled to stop.")
+
+            # Give warning to users, since we can't guarantee immediate termination of threads.
+            warning("Note: The job may still persist in the background until it completes.")
+            warning("There is just no way to stop python threading immediately without risk.")
+            warning("You can restart the console to clear any remaining threads if needed.")
+
+            # See: https://docs.python.org/3/library/threading.html#threading.Thread.daemon
+
+            # Because all threads share the exact same memory space, file descriptors, and
+            # Python interpreter state, killing one thread doesn't isolate the damage—it
+            # leaves behind runtime hazards that will crash or hang your healthy threads
+            # seconds or minutes later.
             return
 
         error(f"No session or job matching {target!r}. Use 'sessions' or 'jobs' to list active IDs.")
