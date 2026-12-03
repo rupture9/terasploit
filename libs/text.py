@@ -1,4 +1,5 @@
 import base64
+import contextlib
 import html
 import random
 import re
@@ -261,6 +262,15 @@ class Rand:
 
 class Text(Hash, Rand, Uri):
     """Python text library."""
+
+    @staticmethod
+    def parse_number(value) -> int | float:
+        """Parse a string as int or float, preferring int."""
+        with contextlib.suppress(ValueError):
+            return int(value)
+        with contextlib.suppress(ValueError):
+            return float(value)
+        raise ValueError(f"Cannot parse {value!r} as int or float")
 
     @staticmethod
     def struct_fmt_repeat(fmt: str, count: int) -> str:
