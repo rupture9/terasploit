@@ -29,7 +29,6 @@ class TerasploitModule(BindTcpX86, Payload):
     HANDLER: object = PayloadHandler.BindTCP
     STAGE_PATH: str = "linux.x86.shell"
     CACHED_SIZE: int = 111
-    MAX_SIZE: int | None = 300
     ARCH: Sequence = [ARCH_X86]
     PLATFORM: Sequence = [PLATFORM_LINUX]
     OPTIONS: Sequence = ["RHOST", "LPORT", "EXITFUNC"]

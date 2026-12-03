@@ -29,7 +29,6 @@ class TerasploitModule(ReverseTcpX64, Payload):
     HANDLER: object = PayloadHandler.ReverseTCP
     STAGE_PATH: str = "linux.x64.shell"
     CACHED_SIZE: int = 130
-    MAX_SIZE: int | None = 300
     ARCH: Sequence = [ARCH_X64]
     PLATFORM: Sequence = [PLATFORM_LINUX]
     OPTIONS: Sequence = ["LHOST", "LPORT", "EXITFUNC"]

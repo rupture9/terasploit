@@ -29,7 +29,6 @@ class TerasploitModule(LinuxX64Prepends, Payload):
     HANDLER: object = PayloadHandler.BindTCP
     STAGE_PATH: str = "linux.x64.shell"
     CACHED_SIZE: int = 88
-    MAX_SIZE: int | None = 350
     ARCH: Sequence = [ARCH_X64]
     PLATFORM: Sequence = [PLATFORM_LINUX]
     OPTIONS: Sequence = ["RHOST", "LPORT"]
