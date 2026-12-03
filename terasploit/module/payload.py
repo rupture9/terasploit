@@ -45,10 +45,10 @@ class Payload(Base):
 
     def generate_stage(self, ctx) -> bytes:
         """Return the stage bytes sent by the framework over the stager channel."""
-        _ctx = ctx
+        _ = ctx
         return b""
 
     def compatible(self, cached_size) -> bool:
         """Return whether this payload is compatible with the calling adapter."""
-        _cached_size = cached_size
+        _ = cached_size
         return True
