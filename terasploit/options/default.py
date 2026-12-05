@@ -10,7 +10,7 @@ class Option:
     """Descriptor for a single user-configurable setting."""
 
     name: str
-    default: Any = None
+    default: Any
     required: bool = False
     desc: str = ""
     opt_type: str | None = None
@@ -108,7 +108,23 @@ NETWORK_OPTIONS = [
         "Connection timeout in seconds",
         OptionType.FLOAT,
     ),
+    Option(
+        "SSL",
+        False,
+        False,
+        "Negotiate SSL/TLS for outgoing connections",
+        OptionType.BOOL,
+    ),
+    Option(
+        "SSLVersion",
+        "TLSv1_2",
+        False,
+        "Specify the version of SSL/TLS to be used (TLSv1, TLSv1_1, TLSv1_2, TLSv1_3)",
+        OptionType.ENUM,
+        choices=["TLSv1", "TLSv1_1", "TLSv1_2", "TLSv1_3"],
+    ),
 ]
+
 
 PAYLOAD_OPTIONS = [
     Option(
@@ -149,6 +165,34 @@ PAYLOAD_OPTIONS = [
             "C:\\Windows\\System32\\cmd.exe",
             "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
         ],
+    ),
+    Option(
+        "URI",
+        "/",
+        True,
+        "The URI path to attempt to upload.",
+        OptionType.PATH,
+    ),
+    Option(
+        "SHELL_PARAM",
+        "cmd",
+        True,
+        "The HTTP POST parameter that carries the command.",
+        OptionType.STRING,
+    ),
+    Option(
+        "WEBSHELL",
+        "cmd.php",
+        True,
+        "The filename to give the payload (leave blank for random).",
+        OptionType.STRING,
+    ),
+    Option(
+        "SHELL_METHOD",
+        "POST",
+        True,
+        "The HTTP method to use in remote web shell.",
+        OptionType.STRING,
     ),
 ]
 

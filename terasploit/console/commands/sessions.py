@@ -10,11 +10,9 @@ from terasploit.exploit.entry import open_shell
 from terasploit.exploit.sessions import history
 from terasploit.ui import tables as tbl
 from terasploit.ui.printf import (
-    CYAN,
     GREEN,
     RED,
     RESET,
-    YELLOW,
     debug,
     error,
     info,
@@ -22,15 +20,7 @@ from terasploit.ui.printf import (
     success,
     warning,
 )
-
-
-JOB_STATUS_COLORS = {
-    "queued": YELLOW,
-    "running": CYAN,
-    "completed": GREEN,
-    "failed": RED,
-    "killed": RED,
-}
+from terasploit.utils.exception import HttpClientError
 
 
 class SessionsCommands:
@@ -199,7 +189,7 @@ class SessionsCommands:
             session.send_command(cmd_str)
             output = session.read_output(timeout=10.0)
             print_line(output.rstrip() if output else "(no output)")
-        except (OSError, AttributeError) as exc:
+        except (OSError, AttributeError, RuntimeError, HttpClientError) as exc:
             error(f"Session command failed: {exc}")
 
     def _print_sessions_table(self, sessions):
@@ -310,10 +300,17 @@ class SessionsCommands:
         )
 
     def cmd_jobs(self, args):
-        """Display background jobs or clear completed ones."""
+        """Display background jobs, drain output for a job, or clear completed ones."""
         if args and args[0].lower() == "clear":
             removed = self.console.thread_handler.clear_completed()
             success(f"Cleared {removed} completed job(s).")
+            return
+
+        if args and args[0] in {"-d", "--drain"}:
+            if len(args) < 2:
+                warning("Usage: jobs -d <job_id>")
+                return
+            self._drain_job_by_id(args[1])
             return
 
         tasks = self.console.thread_handler.all_tasks()
@@ -325,26 +322,57 @@ class SessionsCommands:
         self._print_jobs_table(tasks)
         print_line("\n")
 
+    def _drain_job_by_id(self, job_id):
+        """Drain and print buffered output for the given job ID prefix."""
+        level_handlers = {
+            "success": success,
+            "error": error,
+            "warning": warning,
+            "debug": debug,
+            "print_line": print_line,
+        }
+
+        events = self.console.thread_handler.drain_job_output(job_id)
+        if events is None:
+            error(f"No job matching {job_id!r}. Use 'jobs' to list active IDs.")
+            return
+
+        if not events:
+            info(f"No pending output for job {job_id[:8]}.")
+            return
+
+        for event in events:
+            level = event.get("level", "info")
+            message = event.get("message", "")
+            handler = level_handlers.get(level, info)
+            handler(message)
+
     def _print_jobs_table(self, tasks):
         """Render the jobs table body with automatic wrapping."""
         rows = []
         for task_id, task_info in tasks.items():
             status = task_info["status"]
-            color = JOB_STATUS_COLORS.get(status, RESET)
-            rows.append((task_id[:8], f"{color}{status}{RESET}"))
+            drained = task_info.get("drained", False)
+            module_name = task_info.get("module_name") or "-"
+            rows.append((task_id[:8], module_name, status, "yes" if drained else "no"))
 
         print_line("Jobs")
         print_line("====\n")
 
         tbl.render_table(
-            ("Id", "Status"),
+            ("Id", "Module", "Status", "Drained"),
             rows,
-            min_widths=[8, 6],
+            min_widths=[8, 20, 6, 7],
             padding=3,
         )
 
     def flush_job_output(self):
-        """Print all pending background-job events to the console."""
+        """Print all pending background-job events to the console.
+
+        Used exclusively by foreground job runners (_async_job_runner).
+        Does not mark any job as drained — foreground jobs do not carry
+        that state since their output is consumed inline.
+        """
         level_handlers = {
             "success": success,
             "error": error,

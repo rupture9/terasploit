@@ -26,7 +26,7 @@ class ModuleRunner:
             driver = partial(self._exploit_check_worker, entry, payload_obj)
         else:
             driver = partial(self._auxiliary_worker, entry)
-        return self._submit(driver, "Driver error")
+        return self._submit(driver, "Driver error", module_name=to_path(entry.name))
 
     def run(self, entry, payload_obj=None):
         """Submit an auxiliary module or start the exploit driver."""
@@ -44,12 +44,13 @@ class ModuleRunner:
                     session_callback=self.session_callback,
                     intelligence=self.console.intelligence,
                     loot=self.console.loot,
+                    module_name=to_path(entry.name),
                 )
             )
         else:
             driver = partial(self._auxiliary_worker, entry)
 
-        return self._submit(driver, "Driver error")
+        return self._submit(driver, "Driver error", module_name=to_path(entry.name))
 
     def run_post(self):
         """Resolve the selected session and submit the active post module."""
@@ -65,7 +66,7 @@ class ModuleRunner:
             return None
 
         driver = partial(self._post_worker, entry, session)
-        return self._submit(driver, "Post module error")
+        return self._submit(driver, "Post module error", module_name=to_path(entry.name))
 
     def _exploit_check_worker(self, entry, payload_obj, worker_ctx):
         ctx = ExploitContext(
@@ -112,12 +113,12 @@ class ModuleRunner:
         else:
             error("Module has no 'run' method.")
 
-    def _submit(self, driver, error_prefix):
+    def _submit(self, driver, error_prefix, module_name=None):
         """Submit a worker or exploit driver and preserve existing failure cleanup."""
         try:
             if isinstance(driver, ExploitDriver):
                 return driver.run()
-            return self.console.thread_handler.submit(driver)
+            return self.console.thread_handler.submit(driver, module_name=module_name)
         except (ValueError, OSError) as exc:
             error(f"{error_prefix}: {exc}")
             if not isinstance(driver, ExploitDriver):

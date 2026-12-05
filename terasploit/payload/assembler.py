@@ -154,7 +154,7 @@ class StageAssembler:
         ctx.info(f"Sending stage '{self._stage_path}'...")
         try:
             if payload:
-                sock.sendall(payload)
+                sock.send_stage(payload)
 
             ctx.success(f"Stage sent ({original_size:,} bytes).")
             return True

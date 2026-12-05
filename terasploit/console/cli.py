@@ -111,8 +111,6 @@ class CLi(BaseConsole):
         """Enter the interactive read-eval loop."""
         try:
             while self.console_toggle:
-                if self.thread_handler.output_bus.pending() > 0:
-                    self.session_commands.flush_job_output()
                 try:
                     prompt = self._user_prompt()
                     raw = input(prompt)

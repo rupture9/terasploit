@@ -122,8 +122,8 @@ SECTIONS = [
         "Execution",
         [
             (
-                "run / exploit",
-                "Execute module - blocks until done, Ctrl-C to kill",
+                "run / exploit [-b]",
+                "Execute module - blocks until done, Ctrl-C to kill. Pass -b / --background to run without blocking.",
             ),
             (
                 "check",
@@ -131,7 +131,11 @@ SECTIONS = [
             ),
             (
                 "jobs",
-                "List all jobs and their status",
+                "List all jobs, their status, and whether output has been drained",
+            ),
+            (
+                "jobs -d <job_id>",
+                "Drain and print buffered output for a specific background job",
             ),
             (
                 "jobs clear",

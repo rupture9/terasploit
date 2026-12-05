@@ -41,8 +41,10 @@ class ExecutionCommands:
         if task_id is not None:
             self._async_job_runner(task_id)
 
-    def cmd_run(self, _):
-        """Execute the active module and block until it finishes."""
+    def cmd_run(self, args):
+        """Execute the active module, optionally in the background with -b / --background."""
+        background = "-b" in args or "--background" in args
+
         entry = self._active_module()
         if entry is None:
             return
@@ -50,7 +52,7 @@ class ExecutionCommands:
         # Run post module
         is_post = entry.name.startswith("post")
         if is_post is True:
-            self._run_post_module()
+            self._run_post_module(background=background)
             return
 
         is_exploit = entry.name.startswith("exploit") or entry.name.startswith("payload")
@@ -65,8 +67,7 @@ class ExecutionCommands:
         # Payload only relevant for exploit modules
         payload_obj = self._resolve_payload_obj() if is_exploit else None
 
-        # Execute the module
-        self._run_module(entry, payload_obj)
+        self._run_module(entry, payload_obj, background=background)
 
     def _active_module(self):
         """Return the active module entry, warning if none is loaded."""
@@ -87,17 +88,33 @@ class ExecutionCommands:
             missing += self.console.datastore.missing_required("payload")
         return missing
 
-    def _run_module(self, entry, payload_obj):
-        """Submit the active module through ModuleRunner and wait for completion."""
-        task_id = self.runner.run(entry, payload_obj)
-        if task_id is not None:
-            self._async_job_runner(task_id)
+    def _run_module(self, entry, payload_obj, background: bool = False):
+        """Submit the active module through ModuleRunner.
 
-    def _run_post_module(self):
-        """Submit the active post module through ModuleRunner and wait for completion."""
+        Blocks until completion unless background is True, in which case
+        control returns to the prompt immediately and output drains via the
+        main loop's idle tick.
+        """
+        task_id = self.runner.run(entry, payload_obj)
+        if task_id is None:
+            return
+        if background:
+            info(f"Module running in background (job: {task_id[:8]}). Use 'jobs' to monitor.")
+            return
+        self._async_job_runner(task_id)
+
+    def _run_post_module(self, background: bool = False):
+        """Submit the active post module through ModuleRunner.
+
+        Blocks until completion unless background is True.
+        """
         task_id = self.runner.run_post()
-        if task_id is not None:
-            self._async_job_runner(task_id)
+        if task_id is None:
+            return
+        if background:
+            info(f"Module running in background (job: {task_id[:8]}). Use 'jobs' to monitor.")
+            return
+        self._async_job_runner(task_id)
 
     def _async_job_runner(self, task_id):
         """Act as the stdout proxy."""

@@ -29,6 +29,17 @@ class OutputBus:
 
         return events
 
+    def drain_job(self, job_id):
+        """Atomically retrieve and remove events belonging to *job_id* only.
+
+        Events from other jobs remain in the buffer untouched.
+        """
+        with self._lock:
+            matched = [e for e in self._events if e["job_id"] == job_id]
+            self._events = [e for e in self._events if e["job_id"] != job_id]
+
+        return matched
+
     def pending(self):
         """Return the number of events currently waiting in the buffer."""
         with self._lock:

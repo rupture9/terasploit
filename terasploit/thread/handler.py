@@ -66,14 +66,22 @@ class _TaskRecord:
     kill_event: threading.Event = field(default_factory=threading.Event)
     done_event: threading.Event = field(default_factory=threading.Event)
     driver: Any = None
+    # True once the caller has explicitly drained this job's output via -d.
+    drained: bool = False
+    # Dotted/slash module path the job was submitted for (e.g. "exploit/.../foo").
+    # None would indicate a job not tied to a module, but in practice every
+    # job currently goes through ModuleRunner, so this is always populated.
+    module_name: Any = None
 
     def snapshot(self):
-        """Return the public four-key view of this record."""
+        """Return the public view of this record."""
         return {
             "status": self.status,
             "result": self.result,
             "error": self.error,
             "traceback": self.traceback,
+            "drained": self.drained,
+            "module_name": self.module_name,
         }
 
 
@@ -160,12 +168,16 @@ class ThreadHandler:
                 self._task_queue.task_done()
                 record.done_event.set()
 
-    def submit(self, func, *args, **kwargs):
-        """Enqueue *func* for execution and return the task UUID string."""
+    def submit(self, func, *args, module_name=None, **kwargs):
+        """Enqueue *func* for execution and return the task UUID string.
+
+        *module_name* records which module the job belongs to, so it can be
+        shown later in the jobs table; it is not forwarded to *func*.
+        """
         task_id = str(uuid.uuid4())
 
         with self._lock:
-            self._tasks[task_id] = _TaskRecord(status=STATUS_QUEUED)
+            self._tasks[task_id] = _TaskRecord(status=STATUS_QUEUED, module_name=module_name)
 
         self._task_queue.put((task_id, func, args, kwargs))
         return task_id
@@ -224,6 +236,25 @@ class ThreadHandler:
                 del self._tasks[tid]
 
         return len(to_remove)
+
+    def drain_job_output(self, task_id):
+        """Drain and return buffered output for *task_id*, marking it drained.
+
+        Returns the list of events (may be empty), or None if the task is not
+        found.  Uses prefix matching consistent with _resolve_id.
+        """
+        full_id = self._resolve_id(task_id)
+        if full_id is None:
+            return None
+
+        events = self.output_bus.drain_job(full_id)
+
+        with self._lock:
+            record = self._tasks.get(full_id)
+            if record is not None:
+                record.drained = True
+
+        return events
 
     def register_driver(self, task_id, driver):
         """Associate an ExploitDriver with a task."""
