@@ -16,7 +16,6 @@ class WindowsShell(GenericShell):
         if raw == "clear":
             self._handle_raw_input(raw)
             return
-
         if raw.lower() == "cls":
             raw = "clear"
 
@@ -44,7 +43,6 @@ class WindowsShell(GenericShell):
 
             for idx in range(total_chunks):
                 chunk_b64 = base64.b64encode(raw[idx * chunk_size : (idx + 1) * chunk_size]).decode("utf-8")
-
                 if idx == 0:
                     ps_cmd = (
                         f'powershell -NoProfile -Command "'
@@ -62,7 +60,6 @@ class WindowsShell(GenericShell):
                 self._send(ps_cmd)
 
             success(f"Upload complete ({len(raw)} bytes, {total_chunks} chunk(s)).")
-
         except TerasploitShellError as exc:
             error(f"Upload failed: {exc}")
 
@@ -76,7 +73,6 @@ class WindowsShell(GenericShell):
         local_path = args[1] if len(args) > 1 else os.path.basename(remote_path)
 
         info(f"Initiating download: {remote_path} → {local_path}")
-
         if not self._start_transfer(local_path):
             return
 
