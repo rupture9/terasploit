@@ -1,4 +1,4 @@
-from extension.handler import bind_tcp, find_shell, reverse_tcp
+from extension.handler import bind_tcp, find_shell, http_shell, reverse_tcp
 
 
 #: Handler type reverse tcp.
@@ -9,6 +9,9 @@ HANDLER_BIND = "bind"
 
 #: Handler type find shell.
 HANDLER_FIND = "find"
+
+#: Handler type http shell.
+HANDLER_HTTP = "http"
 
 
 class Handler:
@@ -22,6 +25,9 @@ class Handler:
 
     #: Find Shell — exploit produces the socket; framework only verifies it.
     FindShell = find_shell.FindShellHandler
+
+    #: Http Shell - connects to target host via http connection
+    HttpShell = http_shell.HttpShellHandler
 
     def __new__(cls):
         raise TypeError(
