@@ -106,11 +106,10 @@ class ReverseTcpHandler:
         )
         self._thread.start()
 
-    def wait(self, _result: Any = None) -> _RawConnection | None:
+    def wait(self, _: Any = None) -> _RawConnection | None:
         """Wait for an incoming connection and return a _RawConnection."""
         bind_addr = self._config.lhost
         bind_port = self._config.lport
-
         if self.exploit_ctx is not None:
             self.exploit_ctx.info(f"Waiting for connection on {bind_addr}:{bind_port}...")
 
@@ -126,10 +125,8 @@ class ReverseTcpHandler:
                         self.exploit_ctx.error("Received an invalid or missing connection address.")
                     continue
                 return _RawConnection(sock=sock, addr=addr)
-
             if self._result.error:
                 return None
-
             if self._server_sock is None:
                 return None
 
@@ -158,12 +155,10 @@ class ReverseTcpHandler:
                 return item
             except queue.Empty:
                 return None
-
         if poll is None:
             self._result.event.wait()
         elif not self._result.event.wait(timeout=poll):
             return None
-
         if self._result.sock is not None:
             return self._result.sock, self._result.addr
         return None
@@ -177,9 +172,9 @@ class ReverseTcpHandler:
         try:
             sock, addr = self._server_sock.accept()
             sock.settimeout(None)
+
             self._result.sock = sock
             self._result.addr = addr
-
         except TimeoutError:
             self._result.error = "Listener timed out waiting for connection."
         except OSError as exc:
@@ -200,7 +195,6 @@ class ReverseTcpHandler:
                     continue
                 sock.settimeout(None)
                 self._conn_queue.put((sock, addr))
-
             except OSError as exc:
                 if not self._stop_event.is_set():
                     self._result.error = str(exc)
