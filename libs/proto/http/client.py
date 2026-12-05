@@ -24,7 +24,7 @@ class HttpParam:
     This class holds all http client parameter.
 
     >>> rhost = (host, port)
-    >>> ssl_info = (False, "Version)
+    >>> ssl_info = (False, "Version")
     """
 
     # rhost = (host, port)
