@@ -15,7 +15,9 @@ class TerasploitModule(PHPReverseTCP):
     LICENSE: str = "BSD-3-CLAUSE"
     VERSION: str = "1.0"
     RANK: str = "normal"
-    REFERENCES: Sequence = ["https://github.com/rapid7/metasploit-framework/blob/master/modules/payloads/stagers/php/reverse_tcp.rb"]
+    REFERENCES: Sequence = [
+        ["MSF", "modules/payloads/stagers/php/reverse_tcp.rb"],
+    ]
     PAYLOAD_TYPE: str = STAGER
     HANDLER: object = PayloadHandler.ReverseTCP
     STAGE_PATH: str = "php.shell"
