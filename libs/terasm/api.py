@@ -1,3 +1,4 @@
+import ctypes
 import re
 from collections.abc import Mapping
 
@@ -152,3 +153,10 @@ class Terasm:
         lines = asm.splitlines()
         cleaned = [re.sub(r";.*$", "", line).rstrip() for line in lines]
         return "\n".join([line for line in cleaned if line])
+
+    @staticmethod
+    def cstring_asm(text: str) -> str:
+        """Convert a Python string into a NASM `db` directive of hex byte values, NUL-terminated."""
+        buf = ctypes.create_string_buffer(text.encode("utf-8"))
+        hex_bytes = ", ".join(f"0x{b:02x}" for b in bytes(buf))
+        return f"db {hex_bytes}"
