@@ -52,7 +52,7 @@ removed from the framework.
 4. Metasploit Framework
    Source:    https://github.com/rapid7/metasploit-framework
    License:   BSD 3-Clause License
-   Copyright: (c) Rapid7, Inc.
+   Copyright: (c) 2006-present, Rapid7, Inc.
 
    Portions of Terasploit's modules, payloads, encoders, and exploit logic
    are ports or adaptations of Metasploit Framework components. Ported work
