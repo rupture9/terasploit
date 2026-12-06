@@ -15,7 +15,7 @@ class TerasploitModule(Payload):
         "listener. Run exploit/multi/handler in background before using this."
     )
     AUTHOR: Sequence = ["4steroth"]
-    LICENSE: str = "BSD-3-Clause"
+    LICENSE: str = "BSD-3-CLAUSE"
     VERSION: str = "1.0"
     REFERENCES: Sequence = []
     PAYLOAD_TYPE: str = STAGER
