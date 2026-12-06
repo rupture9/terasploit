@@ -6,7 +6,7 @@ Thank you for your interest in contributing. This document covers the developmen
 
 - Open an issue before wokring on significant changes. This prevents duplicate effort and allows the direction to be agreed on before code is written.
 - Small fixes (typos, documentation, single-file bug fixes) do not need a prior issue.
-- All contributions must be for authorized security testing and educational research purposes. See [SECURITY.md](SECURITY.md) for the project's scope policy.
+- All contributions must be for authorized security testing and educational research purposes. See [SECURITY.md](.github/SECURITY.md) for the project's scope policy.
 
 ## Development Setup
 
