@@ -26,7 +26,7 @@ sudo apt install python3-impacket python3-paramiko
 git clone https://github.com/rupture9/terasploit.git
 cd terasploit
 
-# No package installation step is required. The framework adds its own root to `sys.path` at startup.
+# Run the program
 ./teraconsole
 ```
 
@@ -45,6 +45,14 @@ python3 -m pip install -e . --break-system-packages
 
 # Run the program
 teraconsole
+```
+
+### Update
+
+```bash
+# Terasploit Framework is under active development. It is advised to update often.
+cd terasploit
+git pull
 ```
 
 <div align="center">
