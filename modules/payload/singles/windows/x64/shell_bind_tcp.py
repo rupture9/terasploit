@@ -21,7 +21,7 @@ class TerasploitModule(Payload):
     VERSION: str = "1.1"
     RANK: str = "normal"
     REFERENCES: Sequence = [
-        "modules/payloads/singles/windows/shell_bind_tcp.rb",
+        "modules/payloads/singles/windows/x64/shell_bind_tcp.rb",
     ]
     PAYLOAD_TYPE: str = SINGLE
     HANDLER: object = PayloadHandler.BindTCP
