@@ -15,7 +15,7 @@ class TerasploitModule(ReverseTcpX64, Payload):
 
     NAME: str = "Windows x64 Reverse TCP Stager"
     DESCRIPTION: str = "Connect back to the attacker (Windows x64)"
-    AUTHOR: Sequence = ["4steroth"]
+    AUTHOR: Sequence = ["sf", "4steroth"]
     LICENSE: str = "BSD-3-CLAUSE"
     VERSION: str = "1.1"
     RANK: str = "normal"

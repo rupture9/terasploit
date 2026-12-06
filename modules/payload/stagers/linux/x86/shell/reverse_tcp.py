@@ -17,7 +17,7 @@ class TerasploitModule(ReverseTcpX86, Payload):
     DESCRIPTION: str = (
         "Linux IA-32 stager that opens a reverse TCP channel to the attacker and executes the companion stage delivered by the terasploit."
     )
-    AUTHOR: Sequence = ["4steroth"]
+    AUTHOR: Sequence = ["skape", "egypt", "tkmru", "4steroth"]
     LICENSE: str = "BSD-3-CLAUSE"
     VERSION: str = "1.1"
     RANK: str = "normal"

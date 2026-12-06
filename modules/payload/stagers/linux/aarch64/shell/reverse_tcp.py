@@ -17,7 +17,7 @@ class TerasploitModule(ReverseTcpAarch64, Payload):
     DESCRIPTION: str = (
         "Linux AArch64 (ARM64) stager that opens a reverse TCP channel to the attacker and executes the companion stage delivered by the terasploit."
     )
-    AUTHOR: Sequence = ["4steroth"]
+    AUTHOR: Sequence = ["Metasploit Framework Contributors", "4steroth"]
     LICENSE: str = "BSD-3-CLAUSE"
     VERSION: str = "1.0"
     RANK: str = "normal"

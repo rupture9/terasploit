@@ -18,7 +18,7 @@ class TerasploitModule(LinuxX64Prepends, Payload):
     DESCRIPTION: str = (
         "Linux x86-64 bind-TCP stager that opens a TCP listener on the target, waits for the framework to connect, and executes the delivered stage."
     )
-    AUTHOR: Sequence = ["4steroth"]
+    AUTHOR: Sequence = ["ricky", "4steroth"]
     LICENSE: str = "BSD-3-CLAUSE"
     VERSION: str = "1.1"
     RANK: str = "normal"
