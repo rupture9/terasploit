@@ -3,10 +3,9 @@ THIRD-PARTY NOTICES
 Terasploit Framework
 
 This file lists the third-party projects used by Terasploit Framework,
-along with their licenses and copyright notices. Attribution is provided
-at the project level; individual files within each project are not listed
-separately and do not require updates here when those projects change
-internally.
+along with their licenses and copyright notices. Individual files within
+each project are not listed separately and do not require updates here
+when those projects change internally.
 
 This file must be updated only when a third-party project is added to or
 removed from the framework.
@@ -20,7 +19,7 @@ removed from the framework.
    Copyright: (c) 2016, Nguyen Anh Quynh and contributors
 
    The Keystone Engine assembler core (libkeystone.so) is bundled with
-   Terasploit as a precompiled shared library used by the terasm subsystem.
+   Terasploit as a precompiled shared library used by terasm module.
    The ctypes bridge in libs/terasm/ was written independently for this
    framework and does not constitute a derivative work of the Keystone Python
    bindings.
@@ -57,8 +56,8 @@ removed from the framework.
    Portions of Terasploit's modules, payloads, encoders, and exploit logic
    are ports or adaptations of Metasploit Framework components. Ported work
    includes exploit modules, payload stagers and stages, encoder logic, and
-   HTTP fingerprinting behavior. Original authors are credited by name in
-   the AUTHOR field of each affected module.
+   framework behavior. Original authors are credited by name in the AUTHOR
+   field of each affected module.
 
    Full license text: https://github.com/rapid7/metasploit-framework/blob/master/LICENSE
 
