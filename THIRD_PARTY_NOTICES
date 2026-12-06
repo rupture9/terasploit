@@ -1,0 +1,65 @@
+THIRD-PARTY NOTICES
+
+Terasploit Framework
+
+This file lists the third-party projects used by Terasploit Framework,
+along with their licenses and copyright notices. Attribution is provided
+at the project level; individual files within each project are not listed
+separately and do not require updates here when those projects change
+internally.
+
+This file must be updated only when a third-party project is added to or
+removed from the framework.
+
+================================================================================
+
+1. Keystone Engine
+   Source:    https://github.com/keystone-engine/keystone
+   License:   GNU General Public License v2.0 (engine)
+              GNU Lesser General Public License v2.0 (bindings)
+   Copyright: (c) 2016, Nguyen Anh Quynh and contributors
+
+   The Keystone Engine assembler core (libkeystone.so) is bundled with
+   Terasploit as a precompiled shared library used by the terasm subsystem.
+   The ctypes bridge in libs/terasm/ was written independently for this
+   framework and does not constitute a derivative work of the Keystone Python
+   bindings.
+
+   Full license text: https://github.com/keystone-engine/keystone/blob/master/COPYING
+
+--------------------------------------------------------------------------------
+
+2. Impacket
+   Source:    https://github.com/fortra/impacket
+   License:   Apache Software License 1.1 (modified)
+   Copyright: (c) 2000 The Apache Software Foundation
+              Modifications by Fortra (formerly SecureAuth Corporation)
+
+   Full license text: https://github.com/fortra/impacket/blob/master/LICENSE
+
+--------------------------------------------------------------------------------
+
+3. Paramiko
+   Source:    https://github.com/paramiko/paramiko
+   License:   GNU Lesser General Public License v2.1 (LGPL-2.1)
+   Copyright: (c) 2003-2009 Robey Pointer <robeypointer@gmail.com>
+              (c) 2013-present Jeff Forcier <jeff@bitprophet.org>
+
+   Full license text: https://github.com/paramiko/paramiko/blob/main/LICENSE
+
+--------------------------------------------------------------------------------
+
+4. Metasploit Framework
+   Source:    https://github.com/rapid7/metasploit-framework
+   License:   BSD 3-Clause License
+   Copyright: (c) Rapid7, Inc.
+
+   Portions of Terasploit's modules, payloads, encoders, and exploit logic
+   are ports or adaptations of Metasploit Framework components. Ported work
+   includes exploit modules, payload stagers and stages, encoder logic, and
+   HTTP fingerprinting behavior. Original authors are credited by name in
+   the AUTHOR field of each affected module.
+
+   Full license text: https://github.com/rapid7/metasploit-framework/blob/master/LICENSE
+
+================================================================================
