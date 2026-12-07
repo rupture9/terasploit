@@ -13,6 +13,7 @@ from terasploit.options.storage import (
     STAGER_ADVANCED_OPTIONS,
     Option,
 )
+from terasploit.payload.registry import get_wrapped_payload_path, is_adapter
 from terasploit.payload.validator import payload_validate
 from terasploit.ui import tables as tbl
 from terasploit.ui.printf import (
@@ -351,6 +352,12 @@ class ConsoleLoader:
 
         obj = cls()
 
+        try:
+            wrapped_chain = self._resolve_wrapped_payloads(obj)
+        except (ImportError, AttributeError, ValueError) as exc:
+            error(f"Failed to resolve adapter payload: {exc}")
+            return False
+
         module_entry = self.console.module_storage.module()
         if module_entry is not None:
             result = payload_validate(module_entry.module, obj)
@@ -360,52 +367,110 @@ class ConsoleLoader:
                     print_line(f"   {RED}[-]{RESET} {reason}")
                 return False
 
-        self._payload_options(name, obj)
+        self._payload_options(name, obj, wrapped_chain)
         if not silent:
             print_line(f"PAYLOAD => {to_path(name)}")
         return True
 
-    def _payload_options(self, name, obj):
-        """Register a payload's options into the datastore scopes."""
+    def _resolve_wrapped_payloads(self, payload_obj, seen=None):
+        """Load an adapter's wrapped payload chain, innermost payload first."""
+        if not is_adapter(payload_obj):
+            return []
+
+        seen = set() if seen is None else seen
+        path = get_wrapped_payload_path(payload_obj)
+        if path.startswith("modules."):
+            path = path.removeprefix("modules.")
+        if not path:
+            raise ValueError(
+                f"Adapter {payload_obj.NAME!r} does not define WRAPPED_PAYLOAD_PATH."
+            )
+        if path in seen:
+            raise ValueError(f"Circular adapter reference detected at {path!r}.")
+        seen.add(path)
+
+        module = self.console.modules.load(path)
+        if module is None:
+            raise ImportError(f"Wrapped payload module {path!r} was not found.")
+
+        cls = getattr(module, "TerasploitModule", None)
+        if cls is None:
+            raise AttributeError(
+                f"Wrapped payload {path!r} does not define TerasploitModule."
+            )
+
+        wrapped_obj = cls()
+        nested = self._resolve_wrapped_payloads(wrapped_obj, seen)
+        payload_obj._wrapped_payload_obj = wrapped_obj
+        payload_obj._wrapped_payload_path = path
+        return [*nested, wrapped_obj]
+
+    @staticmethod
+    def _merge_payload_options(payload_chain, attribute):
+        """Merge option declarations from wrapped payloads through the adapter."""
+        merged = {}
+        for payload_obj in payload_chain:
+            for option in _resolve_keys(getattr(payload_obj, attribute, ()) or ()):
+                previous = merged.get(option.key)
+                if previous is not None and previous != option:
+                    warning(
+                        f"Conflicting wrapped payload option {option.key}; "
+                        f"the outer payload definition takes precedence."
+                    )
+                merged[option.key] = option
+        return list(merged.values())
+
+    def _payload_options(self, name, obj, wrapped_chain=None):
+        """Register wrapped-payload and adapter options into the datastore scopes."""
         self.console.module_storage.set_payload(name, obj)
 
         self.console.datastore.clear_scope("payload")
         self.console.datastore.clear_scope("payload_advanced")
         self.console.datastore.clear_scope("payload_evasion")
-        if obj.OPTIONS:
-            self.console.datastore.register("payload", _resolve_keys(obj.OPTIONS))
 
-        # Transport-level advanced options apply to every payload; the
-        # payload's own ADVANCED_OPTIONS layer on top.
+        # Wrapped payload options are registered first; adapter declarations win
+        # if both layers intentionally define the same option key.
+        payload_chain = [*(wrapped_chain or []), obj]
+        options = self._merge_payload_options(payload_chain, "OPTIONS")
+        if options:
+            self.console.datastore.register("payload", options)
+
+        # Transport-level advanced options apply to every payload.
         self.console.datastore.register("payload_advanced", PAYLOAD_ADVANCED_OPTIONS)
-        if obj.ADVANCED_OPTIONS:
-            self.console.datastore.register(
-                "payload_advanced",
-                _resolve_keys(obj.ADVANCED_OPTIONS),
-            )
-        if getattr(obj.HANDLER, "HANDLER_TYPE", None) == "reverse":
+        advanced = self._merge_payload_options(payload_chain, "ADVANCED_OPTIONS")
+        if advanced:
+            self.console.datastore.register("payload_advanced", advanced)
+
+        handler = getattr(obj, "HANDLER", None)
+        if getattr(handler, "HANDLER_TYPE", None) == "reverse":
             self.console.datastore.register(
                 "payload_advanced",
                 REVERSE_TCP_ADVANCED_OPTIONS,
             )
-        if obj.PAYLOAD_TYPE == "stager":
+        if getattr(obj, "PAYLOAD_TYPE", None) == "stager":
             self.console.datastore.register(
                 "payload_advanced",
                 STAGER_ADVANCED_OPTIONS,
             )
-        if obj.STAGE_ENCODING is True:
-            # Evasion options are opt-in per payload via EVASION_OPTIONS, not dumped globally.
+
+        if any(getattr(item, "STAGE_ENCODING", False) is True for item in payload_chain):
             self.console.datastore.register(
                 "payload_advanced",
                 PAYLOAD_EVASION_OPTIONS,
             )
-        if obj.EVASION_OPTIONS:
-            self.console.datastore.register(
-                "payload_evasion",
-                _resolve_keys(obj.EVASION_OPTIONS),
+
+        evasion = self._merge_payload_options(payload_chain, "EVASION_OPTIONS")
+        if evasion:
+            self.console.datastore.register("payload_evasion", evasion)
+        if any(
+            getattr(item, "STAGE_ENCODING", False) is False
+            and getattr(item, "EVASION_OPTIONS", ())
+            for item in payload_chain
+        ):
+            warning(
+                "Evasion options found in payload metadata, but a payload in the "
+                "wrapped chain does not support stage encoding."
             )
-        if obj.STAGE_ENCODING is False and obj.EVASION_OPTIONS:
-            warning("Evasion options found in module metadata, but the module does not support stage encoding.")
 
     def _load_encoder(self, raw, silent=False):
         """Load an encoder module and register its options into the datastore."""
