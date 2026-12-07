@@ -7,10 +7,10 @@ from terasploit.module.payload import SINGLE, Payload
 
 
 class TerasploitModule(Payload, PythonPayload):
-    """Python reverse TCP connectivity test payload."""
+    """Python reverse TCP payload."""
 
-    NAME: str = "Python TCP Callback (Single)"
-    DESCRIPTION: str = "Connects to a remote TCP listener and sends a fixed identification message using compressed Python source."
+    NAME: str = "Python Command Shell, Reverse TCP (via Python)"
+    DESCRIPTION: str = "Reverse Python connect back shell"
     AUTHOR: Sequence = ["4steroth"]
     LICENSE: str = "BSD-3-CLAUSE"
     VERSION: str = "1.0"
@@ -23,7 +23,7 @@ class TerasploitModule(Payload, PythonPayload):
     OPTIONS: Sequence = ["LHOST", "LPORT"]
 
     def generate(self, ctx) -> bytes | str:
-        """Generate the compressed Python TCP connectivity test."""
+        """Generate python reverse tcp payload."""
         host = ctx.get_option("LHOST")
         port = ctx.get_option("LPORT")
 
