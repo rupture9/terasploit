@@ -55,9 +55,9 @@ removed from the framework.
 
    Portions of Terasploit's modules, payloads, encoders, and exploit logic
    are ports or adaptations of Metasploit Framework components. Ported work
-   includes exploit modules, payload stagers and stages, encoder logic, and
-   framework behavior. Original authors are credited by name in the AUTHOR
-   field of each affected module.
+   includes exploit modules, payload modules, encoder logic, and framework
+   behavior. Original authors are credited by name in the AUTHOR field of
+   each affected module.
 
    Full license text: https://github.com/rapid7/metasploit-framework/blob/master/LICENSE
 
