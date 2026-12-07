@@ -382,9 +382,7 @@ class ConsoleLoader:
         if path.startswith("modules."):
             path = path.removeprefix("modules.")
         if not path:
-            raise ValueError(
-                f"Adapter {payload_obj.NAME!r} does not define WRAPPED_PAYLOAD_PATH."
-            )
+            raise ValueError(f"Adapter {payload_obj.NAME!r} does not define WRAPPED_PAYLOAD_PATH.")
         if path in seen:
             raise ValueError(f"Circular adapter reference detected at {path!r}.")
         seen.add(path)
@@ -395,9 +393,7 @@ class ConsoleLoader:
 
         cls = getattr(module, "TerasploitModule", None)
         if cls is None:
-            raise AttributeError(
-                f"Wrapped payload {path!r} does not define TerasploitModule."
-            )
+            raise AttributeError(f"Wrapped payload {path!r} does not define TerasploitModule.")
 
         wrapped_obj = cls()
         nested = self._resolve_wrapped_payloads(wrapped_obj, seen)
@@ -413,10 +409,7 @@ class ConsoleLoader:
             for option in _resolve_keys(getattr(payload_obj, attribute, ()) or ()):
                 previous = merged.get(option.key)
                 if previous is not None and previous != option:
-                    warning(
-                        f"Conflicting wrapped payload option {option.key}; "
-                        f"the outer payload definition takes precedence."
-                    )
+                    warning(f"Conflicting wrapped payload option {option.key}; the outer payload definition takes precedence.")
                 merged[option.key] = option
         return list(merged.values())
 
@@ -462,15 +455,8 @@ class ConsoleLoader:
         evasion = self._merge_payload_options(payload_chain, "EVASION_OPTIONS")
         if evasion:
             self.console.datastore.register("payload_evasion", evasion)
-        if any(
-            getattr(item, "STAGE_ENCODING", False) is False
-            and getattr(item, "EVASION_OPTIONS", ())
-            for item in payload_chain
-        ):
-            warning(
-                "Evasion options found in payload metadata, but a payload in the "
-                "wrapped chain does not support stage encoding."
-            )
+        if any(getattr(item, "STAGE_ENCODING", False) is False and getattr(item, "EVASION_OPTIONS", ()) for item in payload_chain):
+            warning("Evasion options found in payload metadata, but a payload in the wrapped chain does not support stage encoding.")
 
     def _load_encoder(self, raw, silent=False):
         """Load an encoder module and register its options into the datastore."""
