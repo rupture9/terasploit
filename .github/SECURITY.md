@@ -11,7 +11,7 @@ This policy does not cover:
 
 If you discover a vulnerability in the framework itself, please **do not open a public issue**. Disclosing exploitable bugs publicly before a fix is available puts users at unnecessary risk.
 
-Report it privately by emailing: **asteroth.git@gmail.com**
+Report it privately by emailing: **rupture9.org@gmail.com**
 
 Include in the email:
 

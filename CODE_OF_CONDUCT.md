@@ -44,7 +44,7 @@ governed by [SECURITY.md](SECURITY.md) and applicable law, not this document.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the project maintainer at **asteroth.git@gmail.com**. All complaints
+reported to the project maintainer at **rupture9.org@gmail.com**. All complaints
 will be reviewed promptly and kept confidential.
 
 The maintainer has the right and responsibility to remove, edit, or reject

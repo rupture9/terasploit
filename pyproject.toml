@@ -15,7 +15,7 @@ description = "Exploitation Framework for Cross-Platform Red Team Operations"
 readme = "README.md"
 requires-python = ">=3.14"
 authors = [
-    { name = "4steroth", email = "asteroth.git@gmail.com" }
+    { name = "4steroth", email = "rupture9.org@gmail.com" }
 ]
 classifiers = [
     "Programming Language :: Python :: 3.14",
