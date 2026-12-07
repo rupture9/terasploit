@@ -50,5 +50,11 @@ class Payload(Base):
 
     def compatible(self, cached_size) -> bool:
         """Return whether this payload is compatible with the calling adapter."""
-        _ = cached_size
         return True
+
+    def get_wrapped_payload(self, ctx):
+        """Return the wrapped payload object."""
+        single = getattr(self, "_wrapped_payload_obj", None)
+        if not single:
+            raise ValueError(f"Failed to get wrapped payload: {self.WRAPPED_PAYLOAD_PATH}")
+        return single
