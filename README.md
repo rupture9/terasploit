@@ -47,6 +47,36 @@ python3 -m pip install -e . --break-system-packages
 teraconsole
 ```
 
+### Docker Installation
+
+```bash
+
+# Clone the repository
+git clone https://github.com/rupture9/terasploit.git
+cd terasploit
+
+# Build the image (e.g. linux/amd64)
+docker build --platform linux/amd64 -t terasploit .
+
+# Set up aliases (choose your shell)
+
+# Bash
+echo "alias docker-teraconsole='docker run --rm -it terasploit'" >> ~/.bashrc
+echo "alias docker-terax='docker run --rm -it terasploit python3 terax'" >> ~/.bashrc
+source ~/.bashrc
+
+# Zsh
+echo "alias docker-teraconsole='docker run --rm -it terasploit'" >> ~/.zshrc
+echo "alias docker-terax='docker run --rm -it terasploit python3 terax'" >> ~/.zshrc
+source ~/.zshrc
+
+# Run Terasploit
+docker-teraconsole
+
+# Or run Terax
+docker-terax
+```
+
 ### Update
 
 ```bash
