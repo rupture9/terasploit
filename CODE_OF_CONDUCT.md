@@ -39,7 +39,7 @@ when an individual is representing the project publicly.
 
 This Code of Conduct does not govern what contributors do with the framework
 outside of these spaces. Terasploit is a security research tool; its use is
-governed by [SECURITY.md](SECURITY.md) and applicable law, not this document.
+governed by [SECURITY.md](.github/SECURITY.md) and applicable law, not this document.
 
 ## Enforcement
 
