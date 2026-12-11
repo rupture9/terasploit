@@ -1,5 +1,3 @@
-from collections.abc import Mapping
-
 from terasploit.console.helpers import (
     category_of,
     filter_compatible,
@@ -16,15 +14,6 @@ from terasploit.ui.printf import (
 
 class ConsoleDisplay:
     """Render module, option, advanced, and evasion information."""
-
-    CATEGORY_LABELS: Mapping = {
-        "exploit": "Exploit",
-        "auxiliary": "Auxiliary",
-        "payload": "Payload",
-        "encoder": "Encoder",
-        "post": "Post",
-        "evasion": "Evasion",
-    }
 
     def __init__(self, console) -> None:
         self.console = console
@@ -68,7 +57,7 @@ class ConsoleDisplay:
             return self.show_framework_options()
 
         category = category_of(entry.name)
-        label = self.CATEGORY_LABELS.get(category, category.capitalize())
+        label = category.capitalize()
         self._show_module_options(entry, category, label)
 
         pay_entry = self.console.module_storage.payload()
@@ -99,10 +88,7 @@ class ConsoleDisplay:
         definitions = self.console.datastore.definitions("payload")
         if pay_entry is None:
             if not self.console.datastore.definitions("module"):
-                label = self.CATEGORY_LABELS.get(
-                    category_of(entry.name),
-                    category_of(entry.name).capitalize(),
-                )
+                label = category_of(entry.name).capitalize()
                 print_line(f"\n{label} options ({to_path(entry.name)}):\n")
                 print_line("   (no options available for this module)\n")
             return
@@ -182,7 +168,7 @@ class ConsoleDisplay:
         name = entry.name
         category = category_of(name)
 
-        label = self.CATEGORY_LABELS.get(category, category.capitalize())
+        label = category.capitalize()
         self._render_scoped_options(
             "module_advanced",
             f"{label} advanced options ({to_path(name)})",
@@ -238,7 +224,7 @@ class ConsoleDisplay:
         name = entry.name
         category = category_of(name)
 
-        label = self.CATEGORY_LABELS.get(category, category.capitalize())
+        label = category.capitalize()
         self._render_scoped_options(
             "module_evasion",
             f"{label} evasion options ({to_path(name)})",
