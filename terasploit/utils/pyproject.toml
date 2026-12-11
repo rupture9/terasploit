@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "path-native"
+version = "0.1.0"
+description = "Stable-ABI native path scanner for Terasploit"
+requires-python = ">=3.10"
+authors = [
+    { name = "4steroth", email = "rupture9.org@gmail.com" }
+]
+
+[tool.cibuildwheel]
+build = "cp312-manylinux_*"
+archs = ["x86_64", "i686", "aarch64", "armv7l", "ppc64le", "s390x", "riscv64"]
+
+# The extension uses the CPython 3.10 stable ABI, so one wheel per
+# architecture is compatible with supported CPython versions from 3.10 onward.
+test-command = "python -c \"import path_native; assert callable(path_native.scan_modules); assert callable(path_native.latest_mtime)\""
