@@ -42,6 +42,8 @@ def load_path_native():
         return None
 
     architecture = normalize_architecture(platform.machine())
+    if not architecture:
+        raise RuntimeError("Could not determine the host's architecture")
 
     extension_path = Path(__file__).parent / "native" / architecture / "path_native.abi3.so"
     if not extension_path.is_file():
@@ -77,7 +79,6 @@ class ModuleIndex:
     def __init__(self, base_dir=None):
         if path_native is None:
             architecture = normalize_architecture(platform.machine())
-
             raise ImportError(
                 "No compatible path_native extension found for "
                 f"{platform.system()} {architecture} "
@@ -98,10 +99,14 @@ class ModuleIndex:
 
     def _scan(self):
         """Return the discovered modules and latest directory modification time."""
+        if path_native is None:
+            raise RuntimeError("Attempted to execute native library's api but library failed to load.")
         return path_native.scan_modules(self.base_dir)
 
     def _max_mtime(self):
         """Return the latest modification time across the module directories."""
+        if path_native is None:
+            raise RuntimeError("Attempted to execute native library's api but library failed to load.")
         return path_native.latest_mtime(self.base_dir)
 
     def refresh(self, force=False):
