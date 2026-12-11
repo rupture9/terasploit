@@ -69,6 +69,7 @@ docstring-code-line-length = 80
 pythonVersion = "3.14"
 extraPaths = ["."]
 include = ["terasploit/**/*.py", "libs/**/*.py", "extension/**/*.py", "modules/**/*.py"]
+exclude = ["**/setup.py"]
 typeCheckingMode = "standard"
 
 # Pylint Format
