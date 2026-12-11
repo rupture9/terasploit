@@ -46,7 +46,8 @@ def display_banner(module_list, silent=False):
         f"  Modules   {''.join(modules)}",
         "",
         f"  Session opened: {count_artifacts(directory='session', ext='*.json')}",
-        f"  Looted session artifacts: {count_artifacts(directory='loot', ext='*')}",
+        f"  Looted artifacts: {count_artifacts(directory='loot', ext='*')}\n",
+        '   "A patient observer sees what the hurried mind overlooks."',
         "\n",
         sep="\n",
     )
