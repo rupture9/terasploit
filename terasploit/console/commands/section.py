@@ -77,7 +77,11 @@ SECTIONS = [
             ),
             (
                 "show targets",
-                "Targets for the active module",
+                "Targets for the active exploit module",
+            ),
+            (
+                "show modes",
+                "Modes for the active auxiliary module",
             ),
             (
                 "show payloads",
