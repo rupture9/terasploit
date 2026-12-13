@@ -3,8 +3,10 @@ from dataclasses import field
 from typing import Any
 
 from terasploit.encoder.factory import EncoderFactory
+from terasploit.exploit.session import MySQLSession
 from terasploit.payload.badchars import BadCharFilter
 from terasploit.payload.sizer import PayloadSizeChecker
+from terasploit.transport.mysql import MySQLTransport
 
 
 @dataclasses.dataclass
@@ -289,6 +291,7 @@ class AuxiliaryContextDeps:
     datastore: Any
     intelligence: Any | None = None
     loot: Any | None = None
+    session_registrar: Any | None = None
 
 
 class AuxiliaryContext:
@@ -300,6 +303,33 @@ class AuxiliaryContext:
         self.datastore = deps.datastore
         self._intel = deps.intelligence
         self.loot = deps.loot
+        self._session_registrar = deps.session_registrar
+
+    def register_mysql_session(
+        self,
+        client: Any,
+        username: str = "",
+        module: Any = None,
+        workspace: str = "default",
+    ) -> str:
+        """Create and register an authenticated MySQL session."""
+        transport = MySQLTransport(
+            client=client,
+            addr=(client.peerhost, client.peerport),
+        )
+
+        session = MySQLSession(
+            transport=transport,
+            username=username,
+            workspace=workspace,
+            module=module,
+        )
+        if self._session_registrar is None:
+            raise RuntimeError("Session registration is unavailable in this auxiliary context.")
+
+        session_id = self._session_registrar(session)
+        self.success(f"MySQL session {session_id} opened ({username}@{client.peerhost}:{client.peerport})")
+        return session_id
 
     def info(self, message: str) -> None:
         """Emit an informational log message."""
