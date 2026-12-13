@@ -9,7 +9,7 @@ from extension.module.context import (
     PostContextDeps,
 )
 from terasploit.console.helpers import to_path
-from terasploit.exploit.driver import DriverDeps, ExploitDriver, get_session
+from terasploit.exploit.driver import DriverDeps, ExploitDriver, get_session, register_session
 from terasploit.ui.printf import debug, error, warning
 
 
@@ -90,6 +90,7 @@ class ModuleRunner:
                 datastore=self.console.datastore,
                 intelligence=self.console.intelligence,
                 loot=self.console.loot,
+                session_registrar=register_session,
             )
         )
         if entry and hasattr(entry, "module"):
