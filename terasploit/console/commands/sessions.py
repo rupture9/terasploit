@@ -287,11 +287,10 @@ class SessionsCommands:
         effective_platform = platform or session.platform or "generic"
         effective_handler = getattr(session.transport, "handler", "reverse_tcp") or "reverse_tcp"
 
-        info(
-            f"Starting {effective_platform}/{effective_handler} shell on session "
-            f"{session_id} ({session.transport.addr[0]}:{session.transport.addr[1]})..."
-        )
+        banner = effective_handler if effective_platform == effective_handler else f"{effective_platform}/{effective_handler}"
+        session_type = "shell" if effective_handler != "mysql" else "console"
 
+        info(f"Starting {banner} {session_type} on session {session_id} ({session.transport.addr[0]}:{session.transport.addr[1]})...")
         open_shell(
             session=session,
             platform=effective_platform,
