@@ -24,6 +24,7 @@ class WindowsAarch64:
         return "\n".join(line.split("//", 1)[0].strip() for line in string.splitlines() if line.split("//", 1)[0].strip())
 
     def asm_block_api_aarch64(self):
+        """Generate asm block api for windows aarch64."""
         return """
         find_kernel32:
             ldr     x6, [x18, #0x60]
