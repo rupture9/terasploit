@@ -7,6 +7,7 @@ _PLATFORM_REQUIRED = {
     "elf-x64": frozenset({"linux"}),
     "elf-aarch64": frozenset({"linux"}),
     "exe": frozenset({"windows"}),
+    "apk": frozenset({"android"}),
 }
 
 # Maps each binary-container format to the architectures it accepts.
@@ -15,6 +16,7 @@ _ARCH_REQUIRED = {
     "elf-x64": frozenset({"x64", "x86"}),
     "elf-aarch64": frozenset({"arm64", "aarch64"}),
     "exe": frozenset({"x64", "x86"}),
+    "apk": frozenset({"dalvik"}),
 }
 
 # Human-readable arch description used in error messages.
@@ -23,6 +25,7 @@ _ARCH_DISPLAY = {
     "elf-x64": "x64 or x86",
     "elf-aarch64": "arm64 / aarch64",
     "exe": "x64 or x86",
+    "apk": "dalvik",
 }
 
 # Formats that impose an OS / arch constraint (everything else is text/raw).
