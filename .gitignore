@@ -49,6 +49,7 @@ MANIFEST
 .terasploit_history
 session/
 data/loot/
+data/gradle
 
 # ==============================================================================
 # Payload Extension
