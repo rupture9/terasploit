@@ -2,6 +2,7 @@ from collections.abc import Sequence
 
 from libs.arch import ARCH_PHP
 from libs.platform import PLATFORM_PHP
+from libs.rank import Rank
 from terasploit.module.payload import STAGER, Payload, PayloadHandler
 
 
@@ -17,6 +18,7 @@ class TerasploitModule(Payload):
     AUTHOR: Sequence = ["4steroth"]
     LICENSE: str = "BSD-3-CLAUSE"
     VERSION: str = "1.0"
+    RANK: str = Rank.NORMAL
     REFERENCES: Sequence = []
     PAYLOAD_TYPE: str = STAGER
     STAGE_PATH: str = "php.spawn"
