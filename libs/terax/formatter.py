@@ -1,5 +1,7 @@
 import base64
+import io
 import textwrap
+import zipfile
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -205,6 +207,21 @@ def fmt_elf(data, arch="x64"):
     return Elf(arch).build(data)
 
 
+def fmt_apk(data, _arch=""):
+    """Validate and return an APK archive without modifying its bytes."""
+    if not isinstance(data, (bytes, bytearray)):
+        raise TypeError("APK formatter expects bytes")
+
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            if "AndroidManifest.xml" not in archive.namelist():
+                raise ValueError("APK archive is missing AndroidManifest.xml")
+    except zipfile.BadZipFile as exc:
+        raise ValueError("APK output is not a valid ZIP archive") from exc
+
+    return bytes(data)
+
+
 def fmt_exe(data, arch="x86"):
     """Build a Windows PE executable."""
     return Exe(arch).build(data)
@@ -246,4 +263,5 @@ FORMATTERS = (
     # Executables
     Formatter("elf", fmt_elf, "binary", "Linux ELF executable"),
     Formatter("exe", fmt_exe, "binary", "Windows PE executable"),
+    Formatter("apk", fmt_apk, "binary", "Android APK executable"),
 )

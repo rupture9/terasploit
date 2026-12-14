@@ -85,7 +85,6 @@ class Terax:
 
         arch = list(getattr(payload_obj, "ARCH", []) or [])
         platforms = list(getattr(payload_obj, "PLATFORM", []) or [])
-
         if self._format_was_omitted():
             detected = TeraxOutput.detect_format(self._args.out, arch, platforms)
             if detected != "raw":
@@ -98,15 +97,9 @@ class Terax:
             error(f"unknown format: {requested_format!r} (run 'terax -l formats' to list all supported formats)")
             sys.exit(1)
 
-        # The beta detector may select elf-aarch64, while the ELF formatter is
-        # intentionally shared by all supported ELF architectures.
-        compat_format = requested_format
-        if requested_format == "elf-aarch64":
-            compat_format = "elf-aarch64"
-        elif requested_format == "elf-x64":
-            compat_format = "elf-x64"
+        self._validate_format_options(requested_format)
 
-        compatibility = CompatChecker.check(compat_format, arch, platforms)
+        compatibility = CompatChecker.check(requested_format, arch, platforms)
         for message in compatibility.warnings:
             warning(message)
         for message in compatibility.errors:
@@ -115,6 +108,26 @@ class Terax:
             sys.exit(1)
 
         return payload_name, payload_obj, formatter
+
+    def _validate_format_options(self, output_format):
+        """Validate format-specific command-line options."""
+        if output_format != "apk":
+            return
+
+        incompatible_options = [
+            option
+            for option, invalid in (
+                ("--encoder", bool(self._args.encoder)),
+                ("--iterations", self._args.iterations != 1),
+                ("--bad-chars", bool(self._args.bad_chars)),
+                ("--nop-sled", bool(self._args.nop)),
+                ("--space", bool(self._args.space)),
+            )
+            if invalid
+        ]
+        if incompatible_options:
+            error(f"APK artifacts cannot be encoded, byte-filtered, padded, or constrained as shellcode; remove: {', '.join(incompatible_options)}")
+            sys.exit(1)
 
     @staticmethod
     def _find_formatter(name):
@@ -164,19 +177,19 @@ class Terax:
         info(f"using '{self._payload_name.replace('.', '/')}' to generate payload")
         info(f"the selected payload targets '{', '.join(platforms) or 'any platform'}'")
         info(f"the selected payload supports '{', '.join(arch) or 'any'}' {arch_label}")
-        info(f"the selected or preferred output format for this payload -> {self._args.format.lower()}")
+        if "dalvik" in arch:
+            warning("generating payload with architecture dalvik may take a long time")
 
+        info(f"the selected or preferred output format for this payload -> {self._args.format.lower()}")
         if bad_char_string:
             info(
                 f"bad character(s) specified -> '{bad_char_string}' "
                 "this char will be excluded to prevent payload from being corrupted, truncated, or broken"
             )
-
         if self._args.nop:
             noun = "bytes" if self._args.nop != 1 else "byte"
             info(f"nop sled size: {self._args.nop} {noun}")
             info(f"nop strategy: {self._args.nop_strategy or NopGenerator.default_strategy_for(arch[0]) if arch else 'architecture default'}")
-
         if self._args.space:
             noun = "bytes" if self._args.space != 1 else "byte"
             info(f"payload max size: {self._args.space} {noun}")
@@ -201,6 +214,9 @@ class Terax:
 
     def _encode_payload(self, payload):
         """Apply explicit or automatic encoding and report any remaining bad characters."""
+        if self._args.format.lower() == "apk":
+            return payload
+
         arch = list(getattr(self._payload_obj, "ARCH", []) or [])
         encoder = (self._args.encoder or "").lower()
 
@@ -252,7 +268,11 @@ class Terax:
 
         format_name = self._args.format.lower()
         arch_name = arch[0] if arch else "x86"
-        formatted = self._formatter.function(payload, arch_name)
+        try:
+            formatted = self._formatter.function(payload, arch_name)
+        except (TypeError, ValueError) as exc:
+            error(f"cannot format payload as {format_name!r}: {exc}")
+            sys.exit(1)
         output_size = len(formatted) if isinstance(formatted, (bytes, bytearray)) else len(str(formatted))
 
         info(f"payload size: {payload_size:,} bytes")

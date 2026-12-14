@@ -11,6 +11,7 @@ _EXT_FORMAT_MAP = {
     ".raw": "raw",
     ".elf": "elf",
     ".exe": "exe",
+    ".apk": "apk",
     ".hex": "hex",
     ".b64": "base64",
     ".py": "python",
@@ -41,10 +42,13 @@ class TeraxOutput:
 
         is_windows = "windows" in plat_norm
         is_linux = "linux" in plat_norm
+        is_android = "android" in plat_norm
         is_arm = any(a in arch_norm for a in ("arm64", "aarch64", "arm"))
         is_x64 = "x64" in arch_norm
         is_x86 = "x86" in arch_norm
 
+        if is_android:
+            return "apk"
         if is_windows and (is_x64 or not arch_norm):
             return "exe"
         if is_linux and is_arm:
