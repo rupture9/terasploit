@@ -43,6 +43,9 @@ class ReverseTcpHandler:
 
     HANDLER_TYPE = HANDLER_TYPE
 
+    # We disable this pylint rules to avoid complication of class init
+    # pylint: disable=R0913,R0917
+
     def __init__(
         self,
         lhost: str,
