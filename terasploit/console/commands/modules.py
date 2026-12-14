@@ -4,7 +4,12 @@ from terasploit.console.helpers import to_path
 from terasploit.ui import tables as tbl
 from terasploit.ui.printf import (
     BOLD,
+    CYAN,
+    GRAY,
+    GREEN,
+    RED,
     RESET,
+    YELLOW,
     error,
     print_line,
     warning,
@@ -22,6 +27,7 @@ class ModulesCommands:
         ("Platform", "PLATFORM"),
         ("Arch", "ARCH"),
         ("Rank", "RANK"),
+        ("Disclosure Date", "DISCLOSURE_DATE"),
         ("Description", "DESCRIPTION"),
         ("Author", "AUTHOR"),
         ("License", "LICENSE"),
@@ -38,7 +44,7 @@ class ModulesCommands:
             return
 
         query = " ".join(args)
-        results = self.console.modules.search(query, fuzzy=len(args) > 1)
+        results = self.console.module_registry.search_registered_modules(query, fuzzy=len(args) > 1)
         if not results:
             warning(f"No modules matching '{query}'.")
             return
@@ -48,46 +54,74 @@ class ModulesCommands:
         print_line("\n")
 
     def cmd_info(self, args):
-        """Display metadata for the active module or a named one."""
+        """Display registered metadata or metadata for the active module."""
         if args:
             name = args[0].replace("/", ".")
-            mod = self.console.modules.load(name)
-            if mod is None:
-                error(f"Module not found: {args[0]!r}")
+            record = self.console.module_registry.get_registered_module(name)
+            if record is None:
+                error(f"Module not found in metadata database: {args[0]!r}")
+                return
+            if record.get("parse_error"):
+                error(f"Unable to read metadata for module {args[0]!r}: {record['parse_error']}")
                 return
 
-            obj = getattr(mod, "TerasploitModule", None)
-            if obj is None:
-                error(f"Module {args[0]!r} has no TerasploitModule class.")
-                return
-        else:
-            entry = self.console.module_storage.module()
-            if entry is None:
-                warning("No module loaded.  Run 'info <module>' or load one first.")
-                return
+            self._print_metadata(name, record.get("metadata", {}))
+            return
 
-            obj = type(entry.module)
-            name = entry.name
+        entry = self.console.module_storage.module()
+        if entry is None:
+            warning("No module loaded.  Run 'info <module>' or load one first.")
+            return
 
-        self._print_metadata(name, obj)
+        name = entry.name
+        record = self.console.module_registry.get_registered_module(name)
+        if record is not None and not record.get("parse_error"):
+            self._print_metadata(name, record.get("metadata", {}))
+            return
 
-    def _print_metadata(self, name, obj):
-        """Print the metadata table for a resolved module class."""
+        # Keep the loaded-module fallback for metadata unavailable in the registry.
+        self._print_metadata(name, type(entry.module))
+
+    def _print_metadata(self, name, source):
+        """Print module metadata from a database record or loaded class."""
         print_line()
 
         for label, attribute in self.META_FIELDS:
             if attribute is None:
                 print_line(f"   {BOLD}{label}:{RESET} {to_path(name)}")
                 continue
-
-            value = getattr(obj, attribute, None)
-            if value is None:
+            if isinstance(source, dict):
+                value = source.get(attribute)
+                if attribute == "RANK":
+                    value = source.get("RANK_LABEL", value)
+            else:
+                value = getattr(source, attribute, None)
+            if value is None or value == "":
                 continue
-            if isinstance(value, (list, tuple)) and value:
-                print_line(f"   {BOLD}{label}:{RESET}")
-                for item in value:
-                    print_line(f"      {item}")
-            elif value:
+            if isinstance(value, (list, tuple)):
+                if value:
+                    print_line(f"   {BOLD}{label}:{RESET}")
+                    for item in value:
+                        print_line(f"      {item}")
+            else:
+                if attribute == "RANK":
+                    value = self._format_rank(value)
                 print_line(f"   {BOLD}{label}:{RESET} {value}")
 
         print_line()
+
+    @staticmethod
+    def _format_rank(rank):
+        """Return a rank label with its severity color."""
+        rank = str(rank).lower()
+        colors = {
+            "excellent": GREEN,
+            "great": GREEN,
+            "high": CYAN,
+            "normal": YELLOW,
+            "low": RED,
+            "manual": GRAY,
+            "unknown": GRAY,
+        }
+        color = colors.get(rank, GRAY)
+        return f"{color}{rank}{RESET}"

@@ -7,9 +7,11 @@ from terasploit.console.package import (
     FRAMEWORK_CORE_OPTIONS,
 )
 from terasploit.module.container import ModuleStorage
+from terasploit.module.registry import ModuleRegistry
 from terasploit.thread.handler import ThreadHandler
 from terasploit.ui.banner import display_banner
 from terasploit.ui.printf import set_verbose, warning
+from terasploit.ui.tables import set_module_registry
 from terasploit.utils.path import ModuleIndex
 
 
@@ -22,6 +24,8 @@ class Framework:
     def __init__(self, verbose=False, history_length=100, silent_banner=False):
         # Shared state available to all command handlers via self.*.
         self.modules = ModuleIndex()
+        self.module_registry = ModuleRegistry(self.modules)
+        set_module_registry(self.module_registry)
         self.module_storage = ModuleStorage()
 
         self.datastore = DATASTORE
@@ -35,6 +39,7 @@ class Framework:
         """Perform the initial console startup sequence."""
         # Startup sequence - order matters.
         set_verbose(verbose)
+        self.module_registry.synchronize_module_records()
         self._register_framework_options(verbose)
         self._apply_startup_framework_options()
 

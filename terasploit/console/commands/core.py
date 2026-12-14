@@ -131,7 +131,7 @@ class CoreCommands:
 
     def cmd_reload(self, _: list[str]) -> None:
         """Force-rescan the module index and reset the encoder registry."""
-        self.console.modules.refresh(force=True)
+        self.console.modules.refresh_module_index(force=True)
         EncoderFactory.reset()
 
         count = len(self.console.modules)

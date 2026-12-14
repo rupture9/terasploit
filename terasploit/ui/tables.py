@@ -1,13 +1,15 @@
-import contextlib
 import dataclasses
 import textwrap
 from dataclasses import field
 from typing import Any
 
 from terasploit.ui.printf import (
+    CYAN,
+    GRAY,
     GREEN,
     RED,
     RESET,
+    YELLOW,
     print_line,
     warning,
 )
@@ -36,11 +38,17 @@ class Constants:
     # terasploit.utils.path - class ModuleIndex. We don't want to import
     # ModuleIndex here to avoid the risks of circular imports.
     module_index: Any = None
+    module_registry: Any = None
 
 
 def set_module_index(index):
-    """Register the active ModuleIndex so metadata lookups work."""
+    """Register the active ModuleIndex for module file resolution."""
     Constants.module_index = index
+
+
+def set_module_registry(registry):
+    """Register the persistent module catalog for metadata lookups."""
+    Constants.module_registry = registry
 
 
 @dataclasses.dataclass
@@ -81,8 +89,8 @@ class TableRenderer:
         """Compute final per-column widths from content, headers, and min widths."""
         schema = self._schema
         widths = list(schema.min_widths)
-        n_cols = len(schema.headers)
 
+        n_cols = len(schema.headers)
         for idx in range(n_cols):
             widths[idx] = max(widths[idx], len(schema.headers[idx]))
 
@@ -90,7 +98,6 @@ class TableRenderer:
             for idx, cell in enumerate(row):
                 if idx >= n_cols:
                     break
-
                 if schema.wrap_widths[idx] == 0:
                     widths[idx] = max(widths[idx], len(str(cell)))
 
@@ -182,28 +189,6 @@ def _dottedto_path(dotted):
     return dotted.replace(".", "/")
 
 
-def _load_module_meta(dotted):
-    """Read RANK from a module's TerasploitModule class."""
-    rank = "normal"
-
-    if Constants.module_index is None:
-        return rank
-
-    with contextlib.suppress(Exception):
-        mod = Constants.module_index.load(dotted)
-        if mod is None:
-            return rank
-
-        cls = getattr(mod, "TerasploitModule", None)
-        if cls is None:
-            return rank
-
-        rank = getattr(cls, "RANK", rank)
-        rank = rank.name.lower() if not isinstance(rank, str) and hasattr(rank, "name") else str(rank).lower()
-
-    return rank
-
-
 def options_table(section_title, defs, vals):
     """Render a block of configurable options to the terminal."""
     rows = []
@@ -286,43 +271,65 @@ def targets_table(targets, title="Targets"):
         print_line(f"   {tid!s:<{w_id}}  {tname!s:<{w_name}}")
 
 
+def _format_module_rank(metadata):
+    """Return a normalized, colorized rank label from module metadata."""
+    rank = metadata.get("RANK_LABEL") or metadata.get("RANK", "unknown")
+    if isinstance(rank, int):
+        rank = {
+            0: "manual",
+            100: "low",
+            200: "normal",
+            300: "good",
+            400: "great",
+            500: "excellent",
+        }.get(rank, str(rank))
+    else:
+        rank = getattr(rank, "name", str(rank))
+
+    rank = str(rank).lower()
+    colors = {
+        "excellent": GREEN,
+        "great": GREEN,
+        "good": GREEN,
+        "high": CYAN,
+        "normal": YELLOW,
+        "low": RED,
+        "manual": GRAY,
+        "unknown": GRAY,
+    }
+    return f"{colors.get(rank, GRAY)}{rank}{RESET}"
+
+
 def modules_table(modules):
-    """Render a listing of modules with index, path, rank, and description."""
+    """Render registered module records without importing their implementations."""
     if not modules:
         warning("No modules found.")
         return
 
     rows = []
-    for idx, dotted in enumerate(modules):
-        rank = _load_module_meta(dotted)
-        display_name = _dottedto_path(dotted)
-        rows.append((str(idx), display_name, rank))
-
-    w_idx = max(len("#"), max(len(r[0]) for r in rows))
-    w_name = max(len("Name"), max(len(r[1]) for r in rows))
-    w_rank = max(len("Rank"), max(len(r[2]) for r in rows))
-
-    # Description is truncated in the header row calculation but rendered
-    # with wrapping in the body so it never forces an unreadable wide table.
-    print_line()
-    print_line(f"   {'#':<{w_idx}}  {'Path':<{w_name + 3}}  {'Rank':<{w_rank}}")
-    print_line(f"   {'-':<{w_idx}}  {'-' * 4:<{w_name + 3}}  {'-' * 4:<{w_rank}}")
-
-    for idx_str, name, _rank in rows:
-        if _rank in ("excellent", "great", "high"):
-            rank_display = f"{GREEN}{_rank}{RESET}"
-
-        elif _rank in ("normal", "good", "manual"):
-            rank_display = _rank
-
-        elif _rank in ("low", "bad", "poor"):
-            rank_display = f"{RED}{_rank}{RESET}"
-
+    for item in modules:
+        if isinstance(item, str):
+            record = (Constants.module_registry.get_registered_module(item) if Constants.module_registry is not None else None) or {
+                "fullname": item,
+                "metadata": {},
+            }
         else:
-            rank_display = _rank or "unknown"
+            record = item
 
-        # Pad using the raw (no-ANSI) rank so column widths stay consistent.
-        rank_label = _rank or "unknown"
-        rank_padded = rank_display + " " * max(0, w_rank - len(rank_label))
+        fullname = record.get("fullname", "")
+        metadata = record.get("metadata", {})
+        rank = _format_module_rank(metadata)
+        module_id = record.get("module_id")
+        rows.append((str(module_id) if module_id is not None else "-", _dottedto_path(fullname), rank))
 
-        print_line(f"   {idx_str:<{w_idx}}  {name:<{w_name + 3}}  {rank_padded}")
+    path_width = max(len(row[1]) for row in rows)
+    rank_width = max(len("Rank"), 9)
+
+    schema = TableSchema(
+        headers=("#", "Path", "Rank"),
+        min_widths=[3, path_width, rank_width],
+        # Size the path column to the longest module path; never wrap it.
+        wrap_widths=[0, 0, 0],
+        padding=3,
+    )
+    TableRenderer(schema).render(rows)

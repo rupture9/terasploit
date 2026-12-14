@@ -50,16 +50,11 @@ def load_path_native():
         return None
 
     module_name = f"{__package__}.path_native"
-
-    spec = importlib.util.spec_from_file_location(
-        module_name,
-        extension_path,
-    )
+    spec = importlib.util.spec_from_file_location(module_name, extension_path)
     if spec is None or spec.loader is None:
         return None
 
     module = importlib.util.module_from_spec(spec)
-
     sys.modules[module_name] = module
     try:
         spec.loader.exec_module(module)
@@ -92,12 +87,9 @@ class ModuleIndex:
         self._mtime = 0.0
         self._load_cache = {}
         self._load_cache_lock = threading.RLock()
-        self._warm_thread = None
+        self.refresh_module_index(force=True)
 
-        self.refresh(force=True)
-        self._warm_cache()
-
-    def _scan(self):
+    def _scan_module_tree(self):
         """Return the discovered modules and latest directory modification time."""
         if path_native is None:
             raise RuntimeError("Attempted to execute native library's api but library failed to load.")
@@ -109,28 +101,25 @@ class ModuleIndex:
             raise RuntimeError("Attempted to execute native library's api but library failed to load.")
         return path_native.latest_mtime(self.base_dir)
 
-    def refresh(self, force=False):
+    def refresh_module_index(self, force=False):
         """Rebuild the index if any directory under base_dir has been modified."""
         mtime = self._max_mtime()
         if force or mtime != self._mtime:
-            modules, latest_mtime = self._scan()
+            modules, latest_mtime = self._scan_module_tree()
 
             with self._load_cache_lock:
                 self._modules = modules
                 self._mtime = latest_mtime
-
-                for name in list(self._load_cache):
-                    if name not in modules:
-                        self._load_cache.pop(name, None)
+                self._load_cache.clear()
 
     def list_modules(self):
         """Return a sorted list of all known dotted module names."""
-        self.refresh()
+        self.refresh_module_index()
         return sorted(self._modules)
 
-    def search(self, query, fuzzy=False):
+    def search_module_index(self, query, fuzzy=False):
         """Search module names for query and return matching names."""
-        self.refresh()
+        self.refresh_module_index()
 
         query = query.lower()
         words = query.split()
@@ -145,18 +134,18 @@ class ModuleIndex:
 
         return sorted(found)
 
-    def get_path(self, name):
+    def resolve_module_path(self, name):
         """Return the absolute file path for name, or None if not indexed."""
-        self.refresh()
+        self.refresh_module_index()
         return self._modules.get(name)
 
-    def load(self, name):
+    def import_module_object(self, name):
         """Dynamically import and return the Python module object for name."""
         with self._load_cache_lock:
             if name in self._load_cache:
                 return self._load_cache[name]
 
-            path = self.get_path(name)
+            path = self.resolve_module_path(name)
             if path is None:
                 return None
 
@@ -175,24 +164,10 @@ class ModuleIndex:
             self._load_cache[name] = module
             return module
 
-    def _warm_cache(self):
-        """Pre-load all indexed modules into the cache in a background thread."""
-        if not self._modules:
-            return
-
-        names = list(self._modules)
-
-        def worker():
-            for name in names:
-                self.load(name)
-
-        self._warm_thread = threading.Thread(
-            target=worker,
-            name="tsf-module-cache-warm",
-            daemon=True,
-        )
-
-        self._warm_thread.start()
+    def snapshot_module_paths(self):
+        """Return a snapshot of indexed module names and their source paths."""
+        self.refresh_module_index()
+        return self._modules.copy()
 
     def __len__(self):
         """Return the total number of indexed modules."""
@@ -200,5 +175,5 @@ class ModuleIndex:
 
     def __contains__(self, name):
         """Support membership tests for indexed modules."""
-        self.refresh()
+        self.refresh_module_index()
         return name in self._modules

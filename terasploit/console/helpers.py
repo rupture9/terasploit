@@ -58,7 +58,7 @@ def filter_compatible(module_paths, module_obj, category):
                 compatible.append(dotted)
                 continue
 
-            file_path = idx.get_path(dotted)
+            file_path = idx.resolve_module_path(dotted)
             if not file_path:
                 compatible.append(dotted)
                 continue

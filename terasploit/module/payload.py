@@ -54,7 +54,7 @@ class Payload(Base):
 
     def get_wrapped_payload(self, ctx):
         """Return the wrapped payload object."""
-        single = getattr(self, "_wrapped_payload_obj", None)
+        single = getattr(self, "wrapped_payload_obj", None)
         if not single:
             raise ValueError(f"Failed to get wrapped payload: {self.WRAPPED_PAYLOAD_PATH}")
         return single

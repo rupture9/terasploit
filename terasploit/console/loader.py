@@ -71,27 +71,33 @@ class ConsoleLoader:
     def resolve_module_name(self, args):
         """Validate *args* and resolve a raw module name to a canonical dotted path."""
         if not args:
-            warning("Usage: use <module_name>")
-            return None
+            warning("Usage: use <module_name|module_id>")
+            module_name = None
+        else:
+            raw = args[0].replace("/", ".")
+            if raw.isascii() and raw.isdecimal():
+                record = self.console.module_registry.get_registered_module_by_id(int(raw))
+                module_name = record["fullname"] if record else None
+                if record is None:
+                    error(f"Module ID {raw!r} not found.")
+            elif raw.startswith("encoder."):
+                module_name = "__encoder__"
+            elif self.console.modules.resolve_module_path(raw) is not None:
+                module_name = raw
+            else:
+                matches = self.console.modules.search_module_index(raw)
+                if not matches:
+                    error(f"Module not found: {args[0]!r}")
+                    module_name = None
+                elif len(matches) > 1:
+                    info(f"Ambiguous - {len(matches)} modules match {args[0]!r}:")
+                    tbl.modules_table(matches)
+                    print_line("\n")
+                    module_name = None
+                else:
+                    module_name = matches[0]
 
-        # Encoder paths are handled by a dedicated loader - signal the caller.
-        raw = args[0].replace("/", ".")
-        if raw.startswith("encoder.") or args[0].startswith("encoder/"):
-            return "__encoder__"
-        if self.console.modules.get_path(raw) is not None:
-            return raw
-
-        matches = self.console.modules.search(raw)
-        if not matches:
-            error(f"Module not found: {args[0]!r}")
-            return None
-        if len(matches) > 1:
-            info(f"Ambiguous - {len(matches)} modules match {args[0]!r}:")
-            tbl.modules_table(matches)
-            print_line("\n")
-            return None
-
-        return matches[0]
+        return module_name
 
     def apply_framework_option(self, name: str, value) -> None:
         """Apply the immediate side effect of a framework option change."""
@@ -119,8 +125,11 @@ class ConsoleLoader:
         if resolved == "__encoder__":
             self._load_encoder(args[0])
             return
+        if resolved.startswith("encoder."):
+            self._load_encoder(resolved)
+            return
         if resolved.startswith("payload"):
-            self._load_payload(args[0], silent=False)
+            self._load_payload(resolved, silent=False)
             return
 
         cls = self._import_module_class(resolved)
@@ -136,7 +145,7 @@ class ConsoleLoader:
 
     def _import_module_class(self, resolved: str):
         """Loads the raw file module structure and extracts the TerasploitModule class."""
-        mod = self.console.modules.load(resolved)
+        mod = self.console.modules.import_module_object(resolved)
         if mod is None:
             error(f"Failed to load module file: {resolved!r}")
             return None
@@ -327,20 +336,11 @@ class ConsoleLoader:
     def _load_payload(self, raw, silent=False):
         """Load a payload module and register its options into the datastore."""
         name = raw.replace("/", ".")
-        if self.console.modules.get_path(name) is None:
-            matches = self.console.modules.search(name)
-            if not matches:
-                error(f"Payload not found: {raw!r}")
-                return False
-            if len(matches) > 1:
-                warning(f"Ambiguous payload - {len(matches)} match(es):")
-                for match in matches[:8]:
-                    print_line(f"   {to_path(match)}")
-                return False
+        name = self._resolve_payload_name(name, raw)
+        if name is None:
+            return False
 
-            name = matches[0]
-
-        mod = self.console.modules.load(name)
+        mod = self.console.modules.import_module_object(name)
         if mod is None:
             error(f"Failed to load payload file: {name!r}")
             return False
@@ -351,7 +351,6 @@ class ConsoleLoader:
             return False
 
         obj = cls()
-
         try:
             wrapped_chain = self._resolve_wrapped_payloads(obj)
         except (ImportError, AttributeError, ValueError) as exc:
@@ -370,7 +369,25 @@ class ConsoleLoader:
         self._payload_options(name, obj, wrapped_chain)
         if not silent:
             print_line(f"PAYLOAD => {to_path(name)}")
+
         return True
+
+    def _resolve_payload_name(self, name, raw):
+        """Resolve a payload name against the module index."""
+        if self.console.modules.resolve_module_path(name) is not None:
+            return name
+
+        matches = self.console.modules.search_module_index(name)
+        if len(matches) == 1:
+            return matches[0]
+        if matches:
+            warning(f"Ambiguous payload - {len(matches)} match(es):")
+            for match in matches[:8]:
+                print_line(f"   {to_path(match)}")
+        else:
+            error(f"Payload not found: {raw!r}")
+
+        return None
 
     def _resolve_wrapped_payloads(self, payload_obj, seen=None):
         """Load an adapter's wrapped payload chain, innermost payload first."""
@@ -387,7 +404,7 @@ class ConsoleLoader:
             raise ValueError(f"Circular adapter reference detected at {path!r}.")
         seen.add(path)
 
-        module = self.console.modules.load(path)
+        module = self.console.modules.import_module_object(path)
         if module is None:
             raise ImportError(f"Wrapped payload module {path!r} was not found.")
 
@@ -397,8 +414,8 @@ class ConsoleLoader:
 
         wrapped_obj = cls()
         nested = self._resolve_wrapped_payloads(wrapped_obj, seen)
-        payload_obj._wrapped_payload_obj = wrapped_obj
-        payload_obj._wrapped_payload_path = path
+        payload_obj.wrapped_payload_obj = wrapped_obj
+        payload_obj.wrapped_payload_path = path
         return [*nested, wrapped_obj]
 
     @staticmethod
@@ -463,8 +480,8 @@ class ConsoleLoader:
         name = raw.replace("/", ".").strip(".")
         if not name.startswith("encoder."):
             name = "encoder." + name
-        if self.console.modules.get_path(name) is None:
-            matches = self.console.modules.search(name)
+        if self.console.modules.resolve_module_path(name) is None:
+            matches = self.console.modules.search_module_index(name)
             if not matches:
                 error(f"Encoder not found: {raw!r}")
                 return
@@ -475,7 +492,7 @@ class ConsoleLoader:
                 return
             name = matches[0]
 
-        mod = self.console.modules.load(name)
+        mod = self.console.modules.import_module_object(name)
         if mod is None:
             error(f"Failed to load encoder file: {name!r}")
             return
