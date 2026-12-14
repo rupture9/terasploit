@@ -1,8 +1,7 @@
-
 # Terasploit - Exploitation Framework for Red Team Operations
 
 > [!WARNING]
-> Terasploit is intended exclusively for authorized security testing and educational research. 
+> Terasploit is intended exclusively for authorized security testing and educational research.
 > Use against systems you do not own or lack explicit written permission to test is illegal and unethical.
 > The authors accept no liability for misuse.
 
@@ -12,78 +11,108 @@
 
 ### Dependencies
 
+Terasploit includes an automated dependency installer for Debian-based distributions, including Debian and Kali Linux.
+
 ```bash
-sudo apt install python3-impacket python3-paramiko
+# Update package repositories
+sudo apt update
+
+# Install all Terasploit dependencies
+./scripts/install-dependencies.sh
 ```
 
 ## Installation
 
-```bash
-# Install dependencies
-sudo apt install python3-impacket python3-paramiko
+### Standard Installation
 
+```bash
 # Clone the repository
 git clone https://github.com/rupture9/terasploit.git
 cd terasploit
 
-# Run the program
+# Run the dependency installer
+./scripts/install-dependencies.sh
+
+# Launch Terasploit
 ./teraconsole
 ```
 
 ### System Installation
 
 ```bash
-# Install dependencies
-sudo apt install python3-impacket python3-paramiko
-
 # Clone the repository
 git clone https://github.com/rupture9/terasploit.git
 cd terasploit
 
-# Install via pip - be careful with '--break-system-packages'
+# Run the dependency installer
+./scripts/install-dependencies.sh
+
+# Install via pip
 python3 -m pip install -e . --break-system-packages
 
-# Run the program
+# Run Terasploit
 teraconsole
 ```
 
 ### Docker Installation
 
 ```bash
-
 # Clone the repository
 git clone https://github.com/rupture9/terasploit.git
 cd terasploit
 
 # Build the image (e.g. linux/amd64)
 docker build --platform linux/amd64 -t terasploit .
+```
 
-# Set up aliases (choose your shell)
+**Set up aliases (choose your shell):**
 
-# Bash
+Bash:
+
+```bash
 echo "alias docker-teraconsole='docker run --rm -it terasploit'" >> ~/.bashrc
 echo "alias docker-terax='docker run --rm -it terasploit python3 terax'" >> ~/.bashrc
-source ~/.bashrc
 
-# Zsh
+source ~/.bashrc
+```
+
+Zsh:
+
+```bash
 echo "alias docker-teraconsole='docker run --rm -it terasploit'" >> ~/.zshrc
 echo "alias docker-terax='docker run --rm -it terasploit python3 terax'" >> ~/.zshrc
+
 source ~/.zshrc
+```
 
-# Run Terasploit
+**Launch Terasploit:**
+
+```bash
 docker-teraconsole
+```
 
-# Or run Terax
+**Or launch Terax:**
+
+```bash
 docker-terax
 ```
 
-### Update
+## Update
+
+Terasploit is under active development. It is recommended to update regularly.
 
 ```bash
-# Terasploit Framework is under active development. It is advised to update often.
+# Navigate to the repository
 cd terasploit
+
+# Pull the latest changes
 git pull
+
+# Update dependencies if necessary
+./scripts/install-dependencies.sh
 ```
+
+---
 
 <div align="center">
 <sub>Built with Python · BSD-3-Clause · <a href="https://github.com/rupture9/terasploit">github.com/rupture9/terasploit</a></sub>
