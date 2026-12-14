@@ -1,4 +1,10 @@
-from extension.handler import bind_tcp, find_shell, http_shell, reverse_tcp
+from extension.handler import (
+    bind_tcp,
+    find_shell,
+    http_shell,
+    quasarix_reverse,
+    reverse_tcp,
+)
 
 
 #: Handler type reverse tcp.
@@ -12,6 +18,9 @@ HANDLER_FIND = "find"
 
 #: Handler type http shell.
 HANDLER_HTTP = "http"
+
+#: Handler type quasarix shell.
+HANDLER_QUASARIX_REVERSE = "quasarix_reverse"
 
 
 class Handler:
@@ -29,7 +38,14 @@ class Handler:
     #: Http Shell - connects to target host via http connection
     HttpShell = http_shell.HttpShellHandler
 
+    #: Quasarix Reverse TCP — target connects back to the framework listener.
+    QuasarixReverseTCP = quasarix_reverse.QuasarixReverseHandler
+
     def __new__(cls):
         raise TypeError(
             f"{cls.__name__} is a namespace and cannot be instantiated. Use Handler.ReverseTCP, Handler.BindTCP, or Handler.FindShell directly."
         )
+
+    def __repr__(self) -> str:
+        """Return a generic string representation of the instance."""
+        return f"<{type(self).__name__} object at {hex(id(self))}>"
