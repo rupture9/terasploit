@@ -13,6 +13,7 @@ from libs.terax.nop import NopGenerator
 from libs.terax.options import OptionBuilder
 from libs.terax.output import TeraxOutput
 from libs.terax.payload import PayloadResolver
+from terasploit.module.registry import ModuleRegistry
 from terasploit.payload.badchars import BadCharFilter
 from terasploit.ui.printf import (
     error,
@@ -23,6 +24,7 @@ from terasploit.ui.printf import (
     success,
     warning,
 )
+from terasploit.ui.tables import set_module_registry
 from terasploit.utils.exception import TeraxGenerationError
 from terasploit.utils.path import ModuleIndex
 
@@ -31,7 +33,6 @@ class Terax:
     """Coordinate payload resolution, generation, encoding, formatting, and output."""
 
     def __init__(self, args, modules, parser):
-        """Initialise the generation pipeline and resolve its payload configuration."""
         self._args = args
         self._modules = modules
         self._parser = parser
@@ -57,6 +58,11 @@ class Terax:
         """Handle listing modes before attempting to resolve a payload."""
         if not self._args.list_type:
             return
+
+        if self._args.list_type in {"payloads", "encoders", "all"}:
+            registry = ModuleRegistry(self._modules)
+            set_module_registry(registry)
+            registry.synchronize_module_records()
 
         dispatch = {
             "payloads": self._display.list_payloads,
