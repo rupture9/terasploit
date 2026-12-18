@@ -4,7 +4,7 @@ import textwrap
 from libs.terax.formatter import FORMATTERS
 from libs.terax.nop import NopGenerator
 from terasploit.options.storage import OPTION_REGISTRY
-from terasploit.ui.printf import print_line
+from terasploit.ui.printf import blank_line, print_line
 from terasploit.ui.tables import modules_table
 
 
@@ -26,14 +26,14 @@ class TeraxDisplay:
         items = sorted(m for m in self._modules.list_modules() if m.startswith(("payload.singles", "payload.stagers")) and "generic" not in m)
         print_line(f"\nPayloads ({len(items)})\n")
         modules_table(items)
-        print_line()
+        blank_line()
 
     def list_encoders(self):
         """Print a formatted table of all registered encoder modules."""
         items = sorted(m for m in self._modules.list_modules() if m.startswith("encoder."))
         print_line(f"\nEncoders ({len(items)})")
         modules_table(items)
-        print_line()
+        blank_line()
 
     def list_all(self):
         """Print payloads, encoders, formats, and NOP strategies in sequence."""
@@ -51,7 +51,7 @@ class TeraxDisplay:
         for arch, details in NopGenerator.strategies().items():
             strategies = ", ".join(details["available"])
             print_line(f"{arch:<14} {strategies:<34} {details['default']}")
-        print_line()
+        blank_line()
 
     @staticmethod
     def list_formats():
