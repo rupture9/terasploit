@@ -32,7 +32,7 @@ class TerasploitModule(Payload):
         "SSLVersion",
         "TIMEOUT",
         "PROXIES",
-        "URI",
+        "SHELL_URI",
         "SHELL_PARAM",
         "WEBSHELL",
         "SHELL_METHOD",
