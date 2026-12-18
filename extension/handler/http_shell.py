@@ -59,7 +59,7 @@ class HttpShellHandler:
             sslversion=datastore.get_value("SSLVersion") or "TLSv1_2",
             timeout=datastore.get_value("TIMEOUT") or 10.0,
             proxies=datastore.get_value("PROXIES"),
-            uri=datastore.get_value("URI"),
+            uri=datastore.get_value("SHELL_URI"),
             webshell=datastore.get_value("WEBSHELL"),
             post_param=datastore.get_value("SHELL_PARAM") or "cmd",
             exploit_ctx=opts.get("exploit_ctx"),
