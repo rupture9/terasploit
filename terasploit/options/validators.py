@@ -12,7 +12,6 @@ ValidationResult = namedtuple("ValidationResult", ("ok", "reason"))
 
 _OK = ValidationResult(ok=True, reason="")
 
-# Constants
 
 # Allowed URL schemes for safe URL validation (security whitelist)
 _ALLOWED_SCHEMES = frozenset({"http", "https", "ftp", "ftps"})

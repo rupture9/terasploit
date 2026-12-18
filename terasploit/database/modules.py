@@ -4,14 +4,11 @@ import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 
-from terasploit.ui.printf import info, print_line
+from terasploit.ui.printf import blank_line, info
 
 
 class ModuleDatabase:
     """Persist statically extracted module metadata in SQLite."""
-
-    # By api design, we will disable these pylint rules to avoid more complication.
-    # pylint: disable=R0913,R0917
 
     def __init__(self, path=None):
         """Initialize the module database."""
@@ -136,7 +133,6 @@ class ModuleDatabase:
 
         clauses = []
         parameters = []
-
         for term in terms:
             pattern = f"%{term}%"
             clauses.append(
@@ -310,7 +306,6 @@ class ModuleDatabase:
     ):
         """Extract and persist one changed module."""
         fullname, path, file_size, file_mtime_ns = module
-
         source_hash, extracted, parse_error = self._extract_module_record(
             path,
             extractor,
@@ -381,7 +376,7 @@ class ModuleDatabase:
 
             self._reindex_module_ids(db)
             if progress and changed:
-                print_line()
+                blank_line()
 
         return {
             "total": len(current),

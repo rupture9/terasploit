@@ -37,10 +37,7 @@ class LootManager:
             raise ValueError("A valid artifact filename is required.")
         return name
 
-    # By the design of the api, we will disable too-many-arguments since
-    # this method needs these arguments for storing metadata.
-
-    def store_bytes(  # pylint: disable=R0913
+    def store_bytes(
         self,
         content,
         filename,
@@ -71,11 +68,7 @@ class LootManager:
             workspace=workspace,
         )
 
-    # By the design of the api, we will disable too-many-arguments since
-    # this method requires all these argument to store and catalog the
-    # artifact's metadata
-
-    def store_file(  # pylint: disable=R0913
+    def store_file(
         self,
         source_path,
         *,
@@ -108,10 +101,7 @@ class LootManager:
                 workspace=workspace,
             )
 
-    # By the design of the api, we will disable both too-many-arguments and too-many-locals
-    # This does not make the method complex, it simply needs all these arguments for metadata
-
-    def _store_stream(  # pylint: disable=R0913,R0914
+    def _store_stream(
         self,
         stream,
         filename,

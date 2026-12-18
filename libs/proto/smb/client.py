@@ -49,10 +49,6 @@ class SMBClient(smb.SMB):
 
         self.smb_connection = None
 
-    # By the design of some api's, I will disable too-many-arguments(R0913) and too-many-positional-argument(R0917)
-    # I disabled this because I do not want to make things more complicated.
-    # pylint: disable=R0913, R0917
-
     def get_smbconnection(self):
         """Return the existing SMB session as an SMBConnection instance."""
         if self.smb_connection is None:

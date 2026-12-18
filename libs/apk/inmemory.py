@@ -28,10 +28,6 @@ from libs.apk.raw_steps import (
 from libs.apk.sdk import AndroidSdk
 
 
-# By api design, we will disable these pylint rules to avoid more complication.
-# pylint: disable=R0913,R0917,R0914
-
-
 def build_raw_project(
     manifest_xml,
     java_files,

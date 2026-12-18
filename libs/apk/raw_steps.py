@@ -5,10 +5,6 @@ from pathlib import Path
 from libs.apk.errors import BuildStepError
 
 
-# By api design, we will disable these pylint rules to avoid more complication.
-# pylint: disable=R0913,R0917
-
-
 def _run(step, cmd, cwd=None):
     result = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, check=False)
     if result.returncode != 0:

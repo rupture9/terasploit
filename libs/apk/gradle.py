@@ -15,9 +15,6 @@ from libs.apk.gradle_cache import ensure_gradle
 class GradleProject:
     """Run builds through Gradle with an optional selected JDK."""
 
-    # By api design, we will disable these pylint rules to avoid more complication.
-    # pylint: disable=R0913,R0917
-
     def __init__(
         self,
         project_dir,
@@ -93,7 +90,6 @@ class GradleProject:
                 raise GradleError(
                     f"JDK {expected} requested, but Java {actual} is selected from {configured_path}. Set jdk_path to the JDK installation directory."
                 )
-
         return env
 
     def assemble(self, release=False, extra_args=(), verbose=False):

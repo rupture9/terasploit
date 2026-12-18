@@ -20,9 +20,6 @@ from libs.apk.sdk import AndroidSdk
 class ApkBuilder:
     """Build an APK from an existing Android project directory."""
 
-    # By api design, we will disable these pylint rules to avoid more complication.
-    # pylint: disable=R0913,R0917
-
     def __init__(
         self,
         project_dir,
