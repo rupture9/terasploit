@@ -26,7 +26,7 @@ class TerasploitModule(Auxiliary):
     RANK: str = "normal"
     REFERENCES: Sequence = [
         ["MSF", "modules/auxiliary/scanner/mysql/mysql_login.rb"],
-        ["CVE", "1999-0502"],
+        ["CVE", "1999-0502"],  # Weak passwords
     ]
     AUXILIARY_MODE: Sequence = [(0, "Login MySQL credentials")]
     OPTIONS: Sequence = ["RHOST", ("RPORT", {"default": 3306}), ("TIMEOUT", {"default": 30})]
@@ -189,6 +189,7 @@ class TerasploitModule(Auxiliary):
                 continue
 
             successful += 1
+            ctx.record_credential(host, username, password)
             ctx.success(f"{authority} - Success: '{username}:{password}'")
             if ctx.get_option("CreateSession"):
                 try:
