@@ -174,6 +174,13 @@ PAYLOAD_OPTIONS = [
         OptionType.PATH,
     ),
     Option(
+        "SHELL_URI",
+        "/",
+        True,
+        "The URI path to acess the payload.",
+        OptionType.PATH,
+    ),
+    Option(
         "SHELL_PARAM",
         "cmd",
         True,
@@ -183,7 +190,7 @@ PAYLOAD_OPTIONS = [
     Option(
         "WEBSHELL",
         "cmd.php",
-        True,
+        False,
         "The filename to give the payload (leave blank for random).",
         OptionType.STRING,
     ),
