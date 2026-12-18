@@ -50,6 +50,12 @@ class ExploitContext:
         self._intel = deps.intelligence
         self.loot = deps.loot
 
+    def record_credential(self, host: str, username: str, password: str):
+        """Record credentials after the caller confirms successful authentication."""
+        if self._intel is None:
+            raise RuntimeError("Intelligence recording is unavailable in this auxiliary context.")
+        return self._intel.add_credential(host, username, password)
+
     def is_http_payload(self):
         """Check if the payload is http."""
         return "http" in self._payload.NAME.lower()
@@ -299,7 +305,7 @@ class AuxiliaryContextDeps:
 
 
 class AuxiliaryContext:
-    """Runtime context injected into post module run() methods."""
+    """Runtime context injected into auxiliary module run() methods."""
 
     def __init__(self, deps: AuxiliaryContextDeps) -> None:
         self.job_id = deps.job_id
@@ -308,6 +314,12 @@ class AuxiliaryContext:
         self._intel = deps.intelligence
         self.loot = deps.loot
         self._session_registrar = deps.session_registrar
+
+    def record_credential(self, host: str, username: str, password: str):
+        """Record credentials after the caller confirms successful authentication."""
+        if self._intel is None:
+            raise RuntimeError("Intelligence recording is unavailable in this auxiliary context.")
+        return self._intel.add_credential(host, username, password)
 
     def register_mysql_session(
         self,
