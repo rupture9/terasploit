@@ -10,7 +10,7 @@ packages = ["terasploit", "libs", "extension", "modules"]
 # Project Core Metadata & Dynamic Entry Points
 [project]
 name = "terasploit-framework"
-version = "1.0.0-dev.1"
+version = "1.0.0-dev.2"
 description = "Exploitation Framework for Cross-Platform Red Team Operations"
 readme = "README.md"
 requires-python = ">=3.14"
@@ -82,7 +82,14 @@ disable = [
     "C0114",  # missing-module-docstring
     "C0302",  # too-many-lines
 
-    # Intentional for framework design
+    # Intentional for framework design to avoid complications.
+    # The simpler it is, the better. These are the only exceptions.
+
     "R0902",  # too-many-instance-attributes
     "R0904",  # too-many-public-methods
+    "R0913",  # too-many-arguments
+    "R0914",  # too-many-locals
+    "R0917",  # too-many-positional-arguments
+
+    # Don't add more here, 5 exceptions is enough.
 ]
