@@ -9,9 +9,11 @@ import time
 from collections import deque
 
 from terasploit.ui.printf import (
+    blank_line,
     error,
     info,
     print_line,
+    section,
     warning,
 )
 from terasploit.ui.record import recorder
@@ -124,7 +126,8 @@ class QuasarixShell:
             f"Session {self._session.session_id} opened ({self.PLATFORM_LABEL})"
             f" -> target {self._session.transport.addr[0]}:{self._session.transport.addr[1]}"
         )
-        info("Type 'help' for available commands. Use 'background' to detach.\n")
+        info("Type 'help' for available commands. Use 'background' to detach.")
+        blank_line()
 
         try:
             self._sock.setblocking(False)
@@ -562,13 +565,14 @@ class QuasarixShell:
     def cmd_sessions(self, _):
         """List active framework sessions."""
         sessions = self._registry_fn()
-        print_line("\nActive Sessions:")
+        section("Active sessions")
         if not sessions:
-            print_line("  (none)")
+            print_line("  No active sessions.")
+            return
+
         for session_id, session in sessions.items():
             address = getattr(session.transport, "addr", ("?", "?"))
             print_line(f"  {session_id} -> {address[0]}:{address[1]}")
-        print_line()
 
     def cmd_background(self, _):
         """Detach this console without closing the session."""
@@ -680,7 +684,7 @@ class QuasarixShell:
         json_path = self._save_to_cwd(f"{base_stem}.json", formatted_json.encode("utf-8"))
         txt_path = self._save_to_cwd(f"{base_stem}.txt", formatted_text.encode("utf-8"))
 
-        print_line("\n" + formatted_text)
+        print_line(formatted_text)
         info(f"Saved contacts JSON -> {json_path} and text -> {txt_path}")
 
     def cmd_get(self, args):
@@ -774,9 +778,8 @@ class QuasarixShell:
     @staticmethod
     def _print_help_sections(sections: list) -> None:
         """Render a list of (title, [(command, description), ...]) sections as a formatted help table."""
-        print_line()
-        for section, entries in sections:
-            print_line(f"{section} commands\n")
+        for section_name, entries in sections:
+            section(f"{section_name} commands")
 
             # Headers
             print_line("   " + f"{'Command':<30}" + " " + "Description")
@@ -786,5 +789,4 @@ class QuasarixShell:
             for cmd, desc in entries:
                 print_line("   " + f"{cmd:<30}" + " " + f"{desc}")
 
-            # New line to seperate categories properly
-            print_line("\n")
+        blank_line()

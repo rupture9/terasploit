@@ -3,9 +3,11 @@ from pathlib import Path
 
 from extension.exploit.remote.mysql import MySQLClientError
 from terasploit.ui.printf import (
+    blank_line,
     error,
     info,
     print_line,
+    section,
 )
 
 
@@ -28,9 +30,9 @@ class MySQLConsole:
                 info("Query OK.")
                 return
             if hasattr(result, "as_text"):
-                print_line(f"\n{result.as_text()}\n")
+                print_line(result.as_text())
             else:
-                print_line(f"\n{result!s}\n")
+                print_line(str(result))
         except (MySQLClientError, OSError, TimeoutError) as exc:
             error(f"MySQL query failed: {exc}")
 
@@ -43,16 +45,15 @@ class MySQLConsole:
         host, port = self.session.transport.addr
 
         info(f"Session {self.session.session_id} opened ({self.PLATFORM_LABEL}) -> target {host}:{port}")
-        info("Type 'help' for available commands. Use 'background' to detach.\n")
+        info("Type 'help' for available commands. Use 'background' to detach.")
+        blank_line()
 
         self._running = True
         try:
             while self._running and self.session.runtime.alive:
                 command = self.read_command(host, port)
-
                 if command is None:
                     break
-
                 if not command:
                     continue
 
@@ -159,13 +160,13 @@ class MySQLConsole:
             error(f"Unable to list local directory: {exc}")
             return
 
-        print_line(f"\nDirectory: {path.resolve()}\n")
+        section(f"Directory · {path.resolve()}")
 
         for entry in entries:
             suffix = "/" if entry.is_dir() else ""
             print_line(f"  {entry.name}{suffix}")
 
-        print_line()
+        blank_line()
 
     def cmd_lcat(self, arguments):
         """Read a local file to the screen."""
@@ -250,23 +251,19 @@ class MySQLConsole:
         """List all active sessions."""
         sessions = self._registry_fn()
 
-        print_line("\nActive Sessions:")
+        section("Active sessions")
 
         if not sessions:
             print_line("  No active sessions.")
-            print_line()
             return
 
         for sid, session in sessions.items():
             addr = session.transport.addr
             print_line(f"  {sid} -> {addr[0]}:{addr[1]}")
 
-        print_line()
-
     def cmd_help(self, _):
         """Display MySQL console commands."""
-        print_line()
-        print_line("MySQL Console Commands\n")
+        section("MySQL commands")
         print_line("   Command                       Description")
         print_line("   -------                       -----------")
         print_line("   upload <path> <query>         Upload file to server-side file via INTO OUTFILE")
@@ -276,8 +273,7 @@ class MySQLConsole:
         print_line("   exit / quit                   Close the MySQL session")
         print_line("   clear                         Clear the terminal")
         print_line("   help / ?                      Show this help menu")
-        print_line()
-        print_line("Local File System Commands\n")
+        section("Local file system commands")
         print_line("   Command                       Description")
         print_line("   -------                       -----------")
         print_line("   getlwd                        Print local working directory")
@@ -287,4 +283,4 @@ class MySQLConsole:
         print_line("   ldir [directory]              List local files")
         print_line("   lls [directory]               List local files")
         print_line("   lmkdir <directory>            Create local directory")
-        print_line()
+        blank_line()

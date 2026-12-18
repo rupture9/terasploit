@@ -6,9 +6,11 @@ import sys
 from pathlib import Path
 
 from terasploit.ui.printf import (
+    blank_line,
     error,
     info,
     print_line,
+    section,
     warning,
 )
 from terasploit.ui.record import recorder
@@ -56,7 +58,8 @@ class HttpShell:
         info(f"Session {self._session.session_id} opened (HTTP)")
         info(f"Target: {host}:{port}")
         info(f"Platform: {self._platform}")
-        info("Type 'help' for available commands. Use 'background' to detach.\n")
+        info("Type 'help' for available commands. Use 'background' to detach.")
+        blank_line()
 
         self._running = True
         while self._running and self._session.runtime.alive:
@@ -66,7 +69,7 @@ class HttpShell:
                 self._running = False
                 break
             except KeyboardInterrupt:
-                print_line()
+                blank_line()
                 continue
             if not command:
                 continue
@@ -303,7 +306,7 @@ class HttpShell:
 
     def _help(self):
         """Display HTTP shell commands."""
-        print_line("\nHTTP Session Commands:")
+        section("HTTP session commands")
         print_line("  <command>       Execute a command on the target")
         print_line("  help / ?        Show this help")
         print_line("  background / bg Detach and return to the framework console")
@@ -311,21 +314,23 @@ class HttpShell:
         print_line("  loot            Capture command output or retrieve remote files")
         print_line("  clear           Clear the local terminal")
         print_line("  exit / quit     Close this session")
-        print_line()
-        print_line("Loot Usage:")
+        section("Loot usage")
         print_line("  loot <local_file> <command...>")
         print_line("  loot --remote <remote_path> [--name <filename>]")
-        print_line()
+        blank_line()
 
     def _sessions(self):
         """List active sessions and their endpoints."""
-        print_line("\nActive Sessions:")
+        section("Active sessions")
 
-        for session_id, session in self._registry_fn().items():
+        sessions = self._registry_fn()
+        if not sessions:
+            print_line("  No active sessions.")
+            return
+
+        for session_id, session in sessions.items():
             host, port = self._endpoint(session.transport)
             print_line(f"  {session_id} -> {host}:{port}")
-
-        print_line()
 
     @staticmethod
     def _clear():

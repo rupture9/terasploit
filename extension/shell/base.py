@@ -13,9 +13,11 @@ from dataclasses import field
 from typing import Any
 
 from terasploit.ui.printf import (
+    blank_line,
     error,
     info,
     print_line,
+    section,
     warning,
 )
 from terasploit.ui.record import recorder
@@ -139,7 +141,9 @@ class BaseShell:
             f"({self.PLATFORM_LABEL})"
             f" -> target {self._session.transport.addr[0]}:{self._session.transport.addr[1]}"
         )
-        info("Type 'help' for available commands. Use 'background' to detach.\n")
+        info("Type 'help' for available commands. Use 'background' to detach.")
+        blank_line()
+
         try:
             self._sock.setblocking(False)
             self._running = True
@@ -179,7 +183,7 @@ class BaseShell:
             except KeyboardInterrupt, EOFError:
                 if self._transfer_state.mode:
                     self._stop_transfer()
-                print_line()
+                blank_line()
                 continue
             except (OSError, ValueError) as exc:
                 error(f"Session monitoring error: {exc}")
@@ -550,10 +554,13 @@ class BaseShell:
     def cmd_sessions(self):
         """List all active sessions."""
         sessions = self._registry_fn()
-        print_line("\nActive Sessions:")
+        section("Active sessions")
+        if not sessions:
+            print_line("  No active sessions.")
+            return
+
         for sid, sess in sessions.items():
             print_line(f"  {sid} -> {sess.transport.addr[0]}:{sess.transport.addr[1]}")
-        print_line()
 
     def cmd_shell(self):
         """Enter raw passthrough mode — all input is forwarded verbatim."""
@@ -700,9 +707,8 @@ class BaseShell:
     @staticmethod
     def _print_help_sections(sections: list) -> None:
         """Render a list of (title, [(command, description), ...]) sections as a formatted help table."""
-        print_line()
-        for section, entries in sections:
-            print_line(f"{section} commands\n")
+        for section_name, entries in sections:
+            section(f"{section_name} commands")
 
             # Headers
             print_line("   " + f"{'Command':<30}" + " " + "Description")
@@ -712,5 +718,4 @@ class BaseShell:
             for cmd, desc in entries:
                 print_line("   " + f"{cmd:<30}" + " " + f"{desc}")
 
-            # New line to seperate categories properly
-            print_line("\n")
+        blank_line()
