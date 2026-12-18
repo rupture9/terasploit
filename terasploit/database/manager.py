@@ -154,7 +154,7 @@ class IntelligenceDatabase:
             raise ValueError(f"Host {host!r} is not present in workspace {workspace!r}.")
 
         protocol = str(protocol).lower()
-        if protocol not in {"tcp", "udp"}:
+        if protocol not in {"tcp", "udp", "http"}:
             raise ValueError("Protocol must be tcp or udp.")
 
         port = int(port)
