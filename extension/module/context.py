@@ -50,6 +50,10 @@ class ExploitContext:
         self._intel = deps.intelligence
         self.loot = deps.loot
 
+    def is_http_payload(self):
+        """Check if the payload is http."""
+        return "http" in self._payload.NAME.lower()
+
     def info(self, message):
         """Emit an informational log message."""
         self.bus.emit(self.job_id, "info", message)
