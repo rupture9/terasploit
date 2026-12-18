@@ -3,9 +3,9 @@ from terasploit.module.runner import ModuleRunner
 from terasploit.ui.printf import (
     RED,
     RESET,
+    blank_line,
     error,
     info,
-    print_line,
     warning,
 )
 
@@ -89,12 +89,7 @@ class ExecutionCommands:
         return missing
 
     def _run_module(self, entry, payload_obj, background: bool = False):
-        """Submit the active module through ModuleRunner.
-
-        Blocks until completion unless background is True, in which case
-        control returns to the prompt immediately and output drains via the
-        main loop's idle tick.
-        """
+        """Submit the active module through ModuleRunner."""
         task_id = self.runner.run(entry, payload_obj)
         if task_id is None:
             return
@@ -104,10 +99,7 @@ class ExecutionCommands:
         self._async_job_runner(task_id)
 
     def _run_post_module(self, background: bool = False):
-        """Submit the active post module through ModuleRunner.
-
-        Blocks until completion unless background is True.
-        """
+        """Submit the active post module through ModuleRunner."""
         task_id = self.runner.run_post()
         if task_id is None:
             return
@@ -128,9 +120,9 @@ class ExecutionCommands:
                     self.console.flush_job_output()
             except KeyboardInterrupt:
                 interrupt += 1
-                print_line()
+                blank_line()
                 if not cancelled:
-                    info("Interrupt received. Python cannot safely force-terminate threads. Waiting for task to finish...")
+                    info("Interrupt received. Waiting for task to finish...")
                     self.console.thread_handler.kill_task(task_id)
                     cancelled = True
                     continue

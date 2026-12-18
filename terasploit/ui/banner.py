@@ -1,53 +1,64 @@
 from pathlib import Path
 
 from terasploit.metadata import VERSION
-from terasploit.ui.printf import print_line
+from terasploit.ui.printf import (
+    RED,
+    RESET,
+    REVERSE,
+    YELLOW,
+    blank_line,
+    key_value,
+    print_line,
+)
 
 
 CATEGORIES = ("exploit", "auxiliary", "payload", "encoder", "post")
+BANNER = f"""{RED}
+  _______                              __       __ __
+ |       .-----.----.---.-.-----.-----|  .-----|__|  |_
+ |.|   | |  -__|   _|  _  |__ --|  _  |  |  _  |  |   _|  |{REVERSE}{YELLOW}v{VERSION}{RESET}{RED}|
+ `-|.  |-|_____|__| |___._|_____|   __|__|_____|__|____|
+   |:  |                        |__|
+   |::.|
+   `---'{RESET} Exploitation framework for red team operations
+"""
 
 
-def count_artifacts(directory="session", ext="*.json") -> int:
+def count_artifacts(directory: str = "session", ext: str = "*.json") -> int:
     """Count stored artifacts from a specified directory."""
-    session_dir = Path(__file__).resolve().parents[2] / "data" / directory
-    if not session_dir.is_dir():
+    artifact_dir = Path(__file__).resolve().parents[2] / "data" / directory
+    if not artifact_dir.is_dir():
         return 0
-    return sum(1 for f in session_dir.rglob(ext) if f.is_file())
+    return sum(1 for f in artifact_dir.rglob(ext) if f.is_file())
 
 
-def display_banner(module_list, silent=False):
-    """Print the ASCII banner and per-category module counts."""
+def format_count(count: int, label: str) -> str:
+    """Format count and label into one string."""
+    return f"{count} {label}"
+
+
+def display_banner(module_list: list[str] | tuple[str, ...], silent: bool = False) -> None:
+    """Display terasploit framework banner."""
     if silent:
         return
 
-    counts = {cat: 0 for cat in CATEGORIES}
+    counts = {category: 0 for category in CATEGORIES}
     for name in module_list:
-        category = next((cat for cat in CATEGORIES if name == cat or name.startswith(f"{cat}.")), None)
+        category = next(
+            (item for item in CATEGORIES if name == item or name.startswith(f"{item}.")),
+            None,
+        )
         if category is not None:
             counts[category] += 1
 
-    modules = (
-        f"{counts['exploit']} exploit · {counts['auxiliary']} auxiliary · {counts['payload']} payload · ",
-        f"{counts['encoder']} encoder · {counts['post']} post",
-    )
+    module_count = ", ".join(format_count(counts[category], category) for category in CATEGORIES)
 
-    print_line(
-        "",
-        "   __                                 __         __ __",
-        "  |  |_.-----.----.---.-.-----.-----.|  |.-----.|__|  |_",
-        "  |   _|  -__|   _|  _  |__ --|  _  ||  ||  _  ||  |   _|",
-        "  |____|_____|__| |___._|_____|   __||__||_____||__|____|",
-        "                              |__|",
-        "\n",
-        "  Exploitation Framework for Red Team Operations",
-        "  ──────────────────────────────────────────────",
-        "",
-        f"  Version   {VERSION}",
-        f"  Modules   {''.join(modules)}",
-        "",
-        f"  Looted artifacts: {count_artifacts(directory='loot', ext='*')}",
-        f"  Exploit session opened: {count_artifacts(directory='session', ext='*.json')}\n",
-        '   "A patient observer sees what the hurried mind overlooks."',
-        "\n",
-        sep="\n",
-    )
+    loot_count = count_artifacts(directory="loot", ext="*")
+    session_count = count_artifacts(directory="session", ext="*.json")
+    artifact_count = f"{format_count(loot_count, 'loot')}, {format_count(session_count, 'session records')}"
+
+    print_line(BANNER)
+    blank_line()
+    key_value(" Modules", module_count, width=11)
+    key_value(" Artifacts", artifact_count, width=11)
+    blank_line()

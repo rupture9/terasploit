@@ -53,8 +53,43 @@ class IntelligenceDatabase:
                 CREATE INDEX IF NOT EXISTS idx_hosts_workspace ON hosts(workspace_id);
                 CREATE INDEX IF NOT EXISTS idx_services_host ON services(host_id);
                 CREATE INDEX IF NOT EXISTS idx_findings_host ON findings(host_id);
+                CREATE TABLE IF NOT EXISTS credentials (
+                    id INTEGER PRIMARY KEY,
+                    host_id INTEGER NOT NULL REFERENCES hosts(id) ON DELETE CASCADE,
+                    username TEXT NOT NULL,
+                    password TEXT NOT NULL,
+                    first_report TEXT NOT NULL,
+                    last_report TEXT NOT NULL,
+                    UNIQUE(host_id, username, password)
+                );
+                CREATE INDEX IF NOT EXISTS idx_credentials_host ON credentials(host_id);
                 """
             )
+            self._migrate_findings(db)
+
+    @staticmethod
+    def _migrate_findings(db):
+        """Normalize existing findings and enforce per-host uniqueness."""
+        index = db.execute("SELECT 1 FROM sqlite_master WHERE type='index' AND name='idx_findings_host_title'").fetchone()
+        if index:
+            return
+
+        db.execute("UPDATE findings SET title = TRIM(title)")
+        db.execute(
+            """
+            DELETE FROM findings
+            WHERE id NOT IN (
+                SELECT id FROM (
+                    SELECT id, ROW_NUMBER() OVER (
+                        PARTITION BY host_id, LOWER(TRIM(title))
+                        ORDER BY updated_at DESC, id ASC
+                    ) AS position
+                    FROM findings
+                ) WHERE position = 1
+            )
+            """
+        )
+        db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_findings_host_title ON findings(host_id, title COLLATE NOCASE)")
 
     @staticmethod
     def _now():
@@ -215,21 +250,25 @@ class IntelligenceDatabase:
         if severity not in {"info", "low", "medium", "high", "critical"}:
             raise ValueError("Severity must be info, low, medium, high, or critical.")
 
+        title = str(title).strip()
+        if not title:
+            raise ValueError("Finding title cannot be empty.")
+
         now = self._now()
         with self._connect() as db:
-            cursor = db.execute(
-                "INSERT INTO findings(host_id,title,severity,created_at,updated_at) VALUES(?,?,?,?,?)",
-                (
-                    host_row["id"],
-                    str(title).strip(),
-                    severity,
-                    now,
-                    now,
-                ),
+            db.execute(
+                """
+                INSERT INTO findings(host_id,title,severity,created_at,updated_at)
+                VALUES(?,?,?,?,?)
+                ON CONFLICT(host_id,title COLLATE NOCASE) DO UPDATE SET
+                    severity=excluded.severity,
+                    updated_at=excluded.updated_at
+                """,
+                (host_row["id"], title, severity, now, now),
             )
             return db.execute(
-                "SELECT * FROM findings WHERE id=?",
-                (cursor.lastrowid,),
+                "SELECT * FROM findings WHERE host_id=? AND title=? COLLATE NOCASE",
+                (host_row["id"], title),
             ).fetchone()
 
     def list_findings(self, workspace, host=None):
@@ -244,6 +283,45 @@ class IntelligenceDatabase:
 
         with self._connect() as db:
             return db.execute(
-                query + " ORDER BY f.created_at DESC,f.id DESC",
+                query + " ORDER BY f.updated_at DESC,f.id DESC",
                 params,
             ).fetchall()
+
+    def add_credential(self, workspace, host, username, password):
+        """Insert or refresh a successfully authenticated credential."""
+        host_row = self.get_host(workspace, host)
+        if host_row is None:
+            raise ValueError(f"Host {host!r} is not present in workspace {workspace!r}.")
+
+        username = str(username)
+        password = str(password)
+        if not username:
+            raise ValueError("Credential username cannot be empty.")
+
+        now = self._now()
+        with self._connect() as db:
+            db.execute(
+                """
+                INSERT INTO credentials(host_id, username, password, first_report, last_report)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(host_id, username, password) DO UPDATE SET
+                    last_report=excluded.last_report
+                """,
+                (host_row["id"], username, password, now, now),
+            )
+            return db.execute(
+                "SELECT c.*, h.address FROM credentials c JOIN hosts h ON h.id=c.host_id WHERE c.host_id=? AND c.username=? AND c.password=?",
+                (host_row["id"], username, password),
+            ).fetchone()
+
+    def list_credentials(self, workspace, host=None):
+        """Return credentials, optionally filtered by host."""
+        wid = self.ensure_workspace(workspace)
+        query = "SELECT c.*, h.address FROM credentials c JOIN hosts h ON h.id=c.host_id WHERE h.workspace_id=?"
+        params = [wid]
+        if host is not None:
+            query += " AND (h.address=? OR CAST(h.id AS TEXT)=?)"
+            params.extend((str(host), str(host)))
+
+        with self._connect() as db:
+            return db.execute(query + " ORDER BY c.id", params).fetchall()

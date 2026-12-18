@@ -127,11 +127,11 @@ SECTIONS = [
         [
             (
                 "run / exploit [-b]",
-                "Execute module - blocks until done, Ctrl-C to kill. Pass -b / --background to run without blocking.",
+                "Execute module - Pass -b / --background to run without blocking.",
             ),
             (
                 "check",
-                "Test target vulnerability without exploiting",
+                "Test/confirm vulnerability of the target.",
             ),
             (
                 "jobs",
@@ -259,6 +259,14 @@ SECTIONS = [
             (
                 "services add <host> <tcp|udp> <port> [name] [product] [version]",
                 "Record an observed service",
+            ),
+            (
+                "creds",
+                "List successfully authenticated credentials",
+            ),
+            (
+                "creds -h <host>",
+                "Filter recorded credentials by host",
             ),
             (
                 "vulns",

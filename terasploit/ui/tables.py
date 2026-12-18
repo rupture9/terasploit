@@ -11,6 +11,7 @@ from terasploit.ui.printf import (
     RESET,
     YELLOW,
     print_line,
+    section,
     warning,
 )
 
@@ -198,13 +199,10 @@ def options_table(section_title, defs, vals):
         req_str = "yes" if opt.required else "no"
         rows.append((opt.name, cur_str, req_str, opt.desc))
 
-    print_line()
-    print_line(f"{section_title}:")
-    print_line()
+    section(section_title)
 
     if not rows:
-        print_line("   (no options)")
-        print_line()
+        print_line("   No options are defined.")
         return
 
     longest_name = max(len(r[0]) for r in rows)
@@ -227,13 +225,10 @@ def current_settings_table(section_title, defs, vals):
             continue
         rows.append((opt.name, str(current)))
 
-    print_line()
-    print_line(f"{section_title}:")
-    print_line()
+    section(section_title)
 
     if not rows:
-        print_line("   (no options are currently set)")
-        print_line()
+        print_line("   No options are currently set.")
         return
 
     longest_name = max(len(r[0]) for r in rows)
@@ -257,9 +252,7 @@ def targets_table(targets, title="Targets"):
     if not targets:
         return
 
-    print_line()
-    print_line(f"{title}:")
-    print_line()
+    section(title)
 
     w_id = max(len("Id"), max(len(str(t[0])) for t in targets))
     w_name = max(len("Name"), max(len(str(t[1])) for t in targets))

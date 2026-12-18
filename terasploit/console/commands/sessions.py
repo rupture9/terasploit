@@ -16,7 +16,9 @@ from terasploit.ui.printf import (
     debug,
     error,
     info,
+    key_value,
     print_line,
+    section,
     success,
     warning,
 )
@@ -42,14 +44,11 @@ class SessionsCommands:
             return
 
         sessions = all_sessions()
-        print_line()
         if not sessions:
             info("No open sessions.")
-            print_line()
             return
 
         self._print_sessions_table(sessions)
-        print_line()
 
     def _browse_history(self, args):
         """Browse persisted session history without affecting live sessions."""
@@ -119,7 +118,7 @@ class SessionsCommands:
             info(f"No session history found in workspace {workspace!r}.")
             return
 
-        print_line("\nSession History\n===============\n")
+        section("Session history")
 
         rows = [
             (
@@ -138,26 +137,25 @@ class SessionsCommands:
             min_widths=[10, 12, 8, 8, 19],
             padding=3,
         )
-        print_line()
 
     def _print_history_record(self, record):
         """Display the metadata stored for one historical session."""
         remote = f"{record.address}:{record.port}" if record.port is not None else record.address
 
-        print_line(f"\nSession History: {record.session_id}\n" + "=" * (17 + len(record.session_id)))
+        section(f"Session history · {record.session_id}")
 
-        print_line("\nGeneral\n-------")
-        print_line(f"Opened At    : {record.opened_at_human or record.opened_at}")
-        print_line(f"Platform     : {record.platform}")
-        print_line(f"Handler      : {record.handler}")
-        print_line(f"Workspace    : {record.workspace}")
-        print_line(f"Remote Addr  : {remote}")
+        section("General")
+        key_value("Opened At", record.opened_at_human or record.opened_at)
+        key_value("Platform", record.platform)
+        key_value("Handler", record.handler)
+        key_value("Workspace", record.workspace)
+        key_value("Remote Addr", remote)
 
-        print_line("\nExploitation\n------------")
-        print_line(f"Module       : {record.module or '(unknown)'}")
-        print_line(f"Payload      : {record.payload or '(unknown)'}")
+        section("Exploitation")
+        key_value("Module", record.module or "(unknown)")
+        key_value("Payload", record.payload or "(unknown)")
 
-        print_line("\n\nExploit Options\n---------------\n")
+        section("Exploit options")
         if not record.options:
             print_line("(no options recorded)")
             return
@@ -167,7 +165,6 @@ class SessionsCommands:
 
         # Render table for exploit options
         tbl.render_table(("Option", "Value"), rows, min_widths=[12, 8], padding=3)
-        print_line("\n")
 
     def _run_session_command(self, args):
         """Handle 'sessions -C <session_id> <command>'."""
@@ -201,8 +198,7 @@ class SessionsCommands:
             status = f"{GREEN}alive{RESET}" if sess.runtime.alive else f"{RED}dead{RESET}"
             rows.append((sid, sess.transport.addr[0], sess.platform, f"{status} {age}s ago"))
 
-        print_line("Sessions")
-        print_line("========\n")
+        section("Active sessions")
 
         tbl.render_table(
             ("Id", "Target", "Platform", "Opened"),
@@ -304,7 +300,6 @@ class SessionsCommands:
             removed = self.console.thread_handler.clear_completed()
             success(f"Cleared {removed} completed job(s).")
             return
-
         if args and args[0] in {"-d", "--drain"}:
             if len(args) < 2:
                 warning("Usage: jobs -d <job_id>")
@@ -317,9 +312,7 @@ class SessionsCommands:
             info("No jobs.")
             return
 
-        print_line()
         self._print_jobs_table(tasks)
-        print_line("\n")
 
     def _drain_job_by_id(self, job_id):
         """Drain and print buffered output for the given job ID prefix."""
@@ -335,7 +328,6 @@ class SessionsCommands:
         if events is None:
             error(f"No job matching {job_id!r}. Use 'jobs' to list active IDs.")
             return
-
         if not events:
             info(f"No pending output for job {job_id[:8]}.")
             return
@@ -355,9 +347,7 @@ class SessionsCommands:
             module_name = task_info.get("module_name") or "-"
             rows.append((task_id[:8], module_name, status, "yes" if drained else "no"))
 
-        print_line("Jobs")
-        print_line("====\n")
-
+        section("Background jobs")
         tbl.render_table(
             ("Id", "Module", "Status", "Drained"),
             rows,
@@ -366,12 +356,7 @@ class SessionsCommands:
         )
 
     def flush_job_output(self):
-        """Print all pending background-job events to the console.
-
-        Used exclusively by foreground job runners (_async_job_runner).
-        Does not mark any job as drained — foreground jobs do not carry
-        that state since their output is consumed inline.
-        """
+        """Print all pending background-job events to the console."""
         level_handlers = {
             "success": success,
             "error": error,

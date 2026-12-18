@@ -89,3 +89,16 @@ class IntelManager:
     def list_findings(self, host=None, *, workspace=None):
         """Return assessment findings, optionally filtered by host."""
         return self.database.list_findings(workspace or self.workspace, host)
+
+    def add_credential(self, host, username, password, *, workspace=None):
+        """Record a credential confirmed by successful authentication."""
+        return self.database.add_credential(
+            workspace or self.workspace,
+            host,
+            username,
+            password,
+        )
+
+    def list_credentials(self, host=None, *, workspace=None):
+        """Return recorded credentials, optionally filtered by host."""
+        return self.database.list_credentials(workspace or self.workspace, host)

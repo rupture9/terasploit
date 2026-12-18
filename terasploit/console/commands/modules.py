@@ -12,6 +12,7 @@ from terasploit.ui.printf import (
     YELLOW,
     error,
     print_line,
+    section,
     warning,
 )
 
@@ -49,9 +50,8 @@ class ModulesCommands:
             warning(f"No modules matching '{query}'.")
             return
 
-        print_line(f'\nSearch: "{query}"\n')
+        section(f'Search results for "{query}"')
         tbl.modules_table(results)
-        print_line("\n")
 
     def cmd_info(self, args):
         """Display registered metadata or metadata for the active module."""
@@ -84,7 +84,7 @@ class ModulesCommands:
 
     def _print_metadata(self, name, source):
         """Print module metadata from a database record or loaded class."""
-        print_line()
+        section(f"Module information: {to_path(name)}")
 
         for label, attribute in self.META_FIELDS:
             if attribute is None:
@@ -107,8 +107,6 @@ class ModulesCommands:
                 if attribute == "RANK":
                     value = self._format_rank(value)
                 print_line(f"   {BOLD}{label}:{RESET} {value}")
-
-        print_line()
 
     @staticmethod
     def _format_rank(rank):

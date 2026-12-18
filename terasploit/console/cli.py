@@ -17,8 +17,8 @@ from terasploit.ui.printf import (
     BOLD,
     RED,
     RESET,
+    blank_line,
     error,
-    print_line,
     warning,
 )
 from terasploit.ui.record import recorder
@@ -112,16 +112,17 @@ class CLi(BaseConsole):
         try:
             while self.console_toggle:
                 try:
+                    blank_line()
                     prompt = self._user_prompt()
                     raw = input(prompt)
                     recorder.write_input(f"{prompt}{raw}")
                     raw = raw.strip()
                 except KeyboardInterrupt:
-                    print_line()
+                    blank_line()
                     warning("Interrupt received.  Type 'exit' to quit.")
                     continue
                 except EOFError:
-                    print_line()
+                    blank_line()
                     error("EOF received - shutting down.")
                     self.shutdown()
                     break

@@ -169,11 +169,7 @@ class ThreadHandler:
                 record.done_event.set()
 
     def submit(self, func, *args, module_name=None, **kwargs):
-        """Enqueue *func* for execution and return the task UUID string.
-
-        *module_name* records which module the job belongs to, so it can be
-        shown later in the jobs table; it is not forwarded to *func*.
-        """
+        """Enqueue *func* for execution and return the task UUID string."""
         task_id = str(uuid.uuid4())
 
         with self._lock:
@@ -238,11 +234,7 @@ class ThreadHandler:
         return len(to_remove)
 
     def drain_job_output(self, task_id):
-        """Drain and return buffered output for *task_id*, marking it drained.
-
-        Returns the list of events (may be empty), or None if the task is not
-        found.  Uses prefix matching consistent with _resolve_id.
-        """
+        """Drain and return buffered output for *task_id*, marking it drained."""
         full_id = self._resolve_id(task_id)
         if full_id is None:
             return None

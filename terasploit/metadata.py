@@ -19,3 +19,6 @@ LICENSE = "BSD-3-Clause"
 
 # Framework author
 AUTHOR = "0x4steroth"
+
+# Project maintainer
+MAINTAINER = "Rupture9"

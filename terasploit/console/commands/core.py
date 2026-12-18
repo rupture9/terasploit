@@ -8,7 +8,7 @@ from terasploit.ui.banner import display_banner
 from terasploit.ui.printf import (
     error,
     info,
-    print_line,
+    section,
     success,
     warning,
 )
@@ -34,12 +34,9 @@ class CoreCommands:
             wrap_widths=[36, 60],
             padding=3,
         )
-        print_line()
-
         for section_name, entries in SECTIONS:
-            print_line(f"{section_name} commands\n")
+            section(f"{section_name} commands")
             tbl.TableRenderer(schema).render(entries)
-            print_line("\n")
 
     def cmd_clear(self, _: list[str]) -> None:
         """Clear the terminal screen."""
@@ -85,7 +82,6 @@ class CoreCommands:
             process.wait()
             warning("Command interrupted.")
             return
-
         if returncode != 0:
             warning(f"Command exited with code {returncode}")
 

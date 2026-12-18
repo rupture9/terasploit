@@ -2,7 +2,9 @@ from terasploit.ui import tables as tbl
 from terasploit.ui.printf import (
     error,
     info,
+    key_value,
     print_line,
+    section,
     success,
     warning,
 )
@@ -26,13 +28,12 @@ class IntelligenceCommands:
             rows = self.intelligence.list_workspaces()
             active = self.workspace
 
-            print_line("\nWorkspaces\n==========\n")
+            section("Workspaces")
 
             names = {row["name"] for row in rows} | {active}
             for name in sorted(names):
                 print_line(f" {'*' if name == active else ' '} {name}")
 
-            print_line()
             return
 
         action = args[0].lower()
@@ -55,7 +56,7 @@ class IntelligenceCommands:
     def cmd_hosts(self, args):
         """List, inspect, or register hosts in the active workspace."""
         if not args or args[0].lower() in {"list", "-l"}:
-            print_line("\nHosts\n=====\n")
+            section("Hosts")
 
             rows = self.intelligence.list_hosts()
             if not rows:
@@ -79,7 +80,6 @@ class IntelligenceCommands:
                 min_widths=[2, 7, 8, 8, 12, 13, 13],
                 padding=1,
             )
-            print_line()
             return
 
         if args[0].lower() == "add" and 2 <= len(args) <= 5:
@@ -100,7 +100,7 @@ class IntelligenceCommands:
                 return
 
             for key in ("id", "address", "hostname", "platform", "architecture", "first_seen", "last_seen"):
-                print_line(f"{key.replace('_', ' ').title():<16} {row[key] or '-'}")
+                key_value(key.replace("_", " ").title(), row[key])
 
             return
 
@@ -126,7 +126,7 @@ class IntelligenceCommands:
         host = args[1] if len(args) == 2 and args[0].lower() in {"-h", "--host"} else None
         rows = self.intelligence.list_services(host)
 
-        print_line("\nServices\n========\n")
+        section("Services")
         if not rows:
             info("No services recorded.")
             return
@@ -146,7 +146,6 @@ class IntelligenceCommands:
             min_widths=[12, 4, 4, 7, 12],
             padding=1,
         )
-        print_line()
 
     def cmd_vulns(self, args):
         """List or record assessment findings."""
@@ -160,24 +159,43 @@ class IntelligenceCommands:
                 error(str(exc))
                 return
 
-            success(f"Finding #{row['id']} recorded for {args[1]}.")
+            success(f"Finding #{row['id']} recorded/refreshed for {args[1]} (last report: {row['updated_at']}).")
             return
 
         host = args[1] if len(args) == 2 and args[0].lower() in {"-h", "--host"} else None
         rows = self.intelligence.list_findings(host)
 
-        print_line("\nFindings\n========\n")
+        section("Findings")
         if not rows:
             info("No findings recorded.")
             return
 
-        items = [(row["id"], row["address"], row["severity"], row["title"]) for row in rows]
+        items = [(row["id"], row["address"], row["severity"], row["title"], row["updated_at"]) for row in rows]
         items.sort()
 
         tbl.render_table(
-            ("ID", "Host", "Severity", "Title"),
+            ("ID", "Host", "Severity", "Title", "Last Report"),
             items,
-            min_widths=[3, 12, 8, 12],
+            min_widths=[3, 12, 8, 12, 19],
             padding=1,
         )
-        print_line()
+
+    def cmd_creds(self, args):
+        """List successfully authenticated credentials in the active workspace."""
+        host = args[1] if len(args) == 2 and args[0].lower() in {"-h", "--host"} else None
+        if args and host is None:
+            warning("Usage: creds [-h <host>]")
+            return
+
+        rows = self.intelligence.list_credentials(host)
+        section("Credentials")
+        if not rows:
+            info("No credentials recorded in this workspace.")
+            return
+
+        tbl.render_table(
+            ("ID", "Host", "Username", "Password"),
+            [(row["id"], row["address"], row["username"], row["password"]) for row in rows],
+            min_widths=[3, 12, 10, 10],
+            padding=1,
+        )

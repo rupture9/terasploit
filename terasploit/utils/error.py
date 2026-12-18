@@ -1,6 +1,6 @@
 from contextlib import contextmanager
 
-from terasploit.ui.printf import error
+from terasploit.ui.printf import debug
 
 
 @contextmanager
@@ -11,4 +11,4 @@ def suppress_error(*exceptions, showmsg=True):
     except exceptions as exc:
         if not showmsg:
             return
-        error(f"Error: {exc}")
+        debug(f"Error: {exc}")

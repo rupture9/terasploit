@@ -41,6 +41,7 @@ class Payload(Base):
 
     def generate(self, ctx) -> bytes | str:
         """Return the payload bytes to be delivered by the exploit module."""
+        _ = ctx
         return b""
 
     def generate_stage(self, ctx) -> bytes:
@@ -50,10 +51,12 @@ class Payload(Base):
 
     def compatible(self, cached_size) -> bool:
         """Return whether this payload is compatible with the calling adapter."""
+        _ = cached_size
         return True
 
     def get_wrapped_payload(self, ctx):
         """Return the wrapped payload object."""
+        _ = ctx
         single = getattr(self, "wrapped_payload_obj", None)
         if not single:
             raise ValueError(f"Failed to get wrapped payload: {self.WRAPPED_PAYLOAD_PATH}")

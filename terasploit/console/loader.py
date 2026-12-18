@@ -17,8 +17,7 @@ from terasploit.payload.registry import get_wrapped_payload_path, is_adapter
 from terasploit.payload.validator import payload_validate
 from terasploit.ui import tables as tbl
 from terasploit.ui.printf import (
-    RED,
-    RESET,
+    blank_line,
     debug,
     error,
     info,
@@ -92,7 +91,7 @@ class ConsoleLoader:
                 elif len(matches) > 1:
                     info(f"Ambiguous - {len(matches)} modules match {args[0]!r}:")
                     tbl.modules_table(matches)
-                    print_line("\n")
+                    blank_line()
                     module_name = None
                 else:
                     module_name = matches[0]
@@ -363,7 +362,7 @@ class ConsoleLoader:
             if not result.compatible:
                 error(f"Payload {to_path(name)} is incompatible with {to_path(module_entry.name)}:")
                 for reason in result.reasons:
-                    print_line(f"   {RED}[-]{RESET} {reason}")
+                    error(reason)
                 return False
 
         self._payload_options(name, obj, wrapped_chain)
@@ -414,6 +413,7 @@ class ConsoleLoader:
 
         wrapped_obj = cls()
         nested = self._resolve_wrapped_payloads(wrapped_obj, seen)
+
         payload_obj.wrapped_payload_obj = wrapped_obj
         payload_obj.wrapped_payload_path = path
         return [*nested, wrapped_obj]
@@ -462,7 +462,6 @@ class ConsoleLoader:
                 "payload_advanced",
                 STAGER_ADVANCED_OPTIONS,
             )
-
         if any(getattr(item, "STAGE_ENCODING", False) is True for item in payload_chain):
             self.console.datastore.register(
                 "payload_advanced",
@@ -599,14 +598,12 @@ class ConsoleLoader:
         except ValueError as exc:
             error(str(exc))
             return
-
         if payload and not self._load_payload(payload, silent=True):
             warning(f"Target {item_id} was not selected because its payload could not be loaded.")
             return
 
         self.console.datastore.set_value(attr_name, name, "module")
         print_line(f"{attr_name} => {item_id}  ({name})")
-
         if payload:
             print_line(f"PAYLOAD => {to_path(payload.replace('/', '.'))}")
 

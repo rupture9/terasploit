@@ -36,7 +36,7 @@ def _build_parser():
         "-d",
         "--debug",
         action="store_true",
-        help="Enable verbose/debug output (shows [~] messages)",
+        help="Enable verbose/debug output (shows DEBUG messages)",
     )
     parser.add_argument(
         "-v",

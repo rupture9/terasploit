@@ -4,7 +4,8 @@ from terasploit.ui import tables as tbl
 from terasploit.ui.printf import (
     error,
     info,
-    print_line,
+    key_value,
+    section,
     success,
     warning,
 )
@@ -155,7 +156,7 @@ class LootCommands:
             error(f"Unable to list loot: {exc}")
             return
 
-        print_line(f"\nLoot - Workspace: {workspace}\n==================" + "=" * len(workspace) + "\n")
+        section(f"Loot · Workspace: {workspace}")
         if not records:
             info("No artifacts found.")
             return
@@ -180,7 +181,6 @@ class LootCommands:
             min_widths=[2, 10, 7, 9, 6, 6, 19],
             padding=2,
         )
-        print_line()
 
     def _show(self, identifier, workspace):
         """Display all metadata for one artifact."""
@@ -193,7 +193,7 @@ class LootCommands:
             error(f"Loot record {identifier!r} was not found in workspace {workspace!r}.")
             return
 
-        print_line(f"\nLoot Record: {record['id']}\n=============" + "=" * len(str(record["id"])) + "\n")
+        section(f"Loot record · {record['id']}")
         for label, value in (
             ("Filename", record["filename"]),
             ("Workspace", workspace),
@@ -209,8 +209,7 @@ class LootCommands:
             ("Stored At", self.loot.path_for(record)),
             ("Description", record["description"] or "-"),
         ):
-            print_line(f"{label:<16}: {value}")
-        print_line("\n")
+            key_value(label, value)
 
     def _export(self, identifier, destination, workspace):
         """Export a stored artifact to a user-selected path."""

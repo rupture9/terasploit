@@ -423,3 +423,7 @@ class ModuleMetadataExtractor:
         metadata["RANK"] = rank_value
         if rank_label:
             metadata["RANK_LABEL"] = rank_label
+
+    def __repr__(self) -> str:
+        """Return a generic string representation of the instance."""
+        return f"<{type(self).__name__} object at {hex(id(self))}>"

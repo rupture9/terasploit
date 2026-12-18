@@ -8,6 +8,7 @@ from terasploit.ui import tables as tbl
 from terasploit.ui.printf import (
     info,
     print_line,
+    section,
     warning,
 )
 
@@ -45,10 +46,9 @@ class ConsoleDisplay:
             warning(f"Unknown show target '{sub}'.  Try: options, advanced, targets, modes, all, exploits, payloads, auxiliary, encoders, post.")
             return
         if sub in ("modules", "exploits", "auxiliary", "payloads", "encoders", "post", "all"):
-            print_line(f'\nShow: "{sub}"\n')
+            section(f"Module catalog · {sub}")
 
         handler()
-        print_line("\n")
 
     def show_options(self):
         """Display module, payload, encoder options, and targets."""
@@ -64,7 +64,7 @@ class ConsoleDisplay:
         self._show_payload_options(entry, pay_entry)
 
         enc_entry = self.console.module_storage.encoder()
-        self._show_encoder_options(pay_entry, enc_entry)
+        self._show_encoder_options(enc_entry)
 
         self._show_targets(entry)
         return None
@@ -89,12 +89,9 @@ class ConsoleDisplay:
         if pay_entry is None:
             if not self.console.datastore.definitions("module"):
                 label = category_of(entry.name).capitalize()
-                print_line(f"\n{label} options ({to_path(entry.name)}):\n")
-                print_line("   (no options available for this module)\n")
+                section(f"{label} options · {to_path(entry.name)}")
+                print_line("   No options are defined for this module.")
             return
-        if category_of(entry.name) == "exploit" and entry.module.OPTIONS:
-            # Add new line for better table spacing
-            print_line()
         if definitions:
             tbl.options_table(
                 f"Payload options ({to_path(pay_entry.name)})",
@@ -102,13 +99,10 @@ class ConsoleDisplay:
                 self.console.datastore.all_values("payload"),
             )
 
-    def _show_encoder_options(self, pay_entry, enc_entry):
+    def _show_encoder_options(self, enc_entry):
         """Display encoder options."""
         if enc_entry is None:
             return
-        if pay_entry is not None:
-            print_line()
-
         definitions = self.console.datastore.definitions("encoder")
         if definitions:
             tbl.options_table(
@@ -130,7 +124,6 @@ class ConsoleDisplay:
             except ValueError:
                 continue
             if current_target == target_name:
-                print_line()
                 tbl.targets_table(((target_id, target_name),), title="Target")
                 return
 
@@ -199,8 +192,10 @@ class ConsoleDisplay:
         arch_str = ", ".join(enc_obj.ARCH or []) or "generic"
         description = getattr(enc_obj, "DESCRIPTION", "")
 
-        print_line(f"\nActive encoder: {to_path(enc_entry.name)} [rank={rank_lbl}, arch={arch_str}]")
-        print_line(f"Description   : {description[:90]}")
+        section(f"Active encoder · {to_path(enc_entry.name)}")
+        print_line(f"Rank          {rank_lbl}")
+        print_line(f"Architecture  {arch_str}")
+        print_line(f"Description   {description[:90]}")
 
     def show_evasion(self):
         """Display evasion options for the active module and its payload."""
@@ -250,9 +245,8 @@ class ConsoleDisplay:
             tbl.options_table("Framework core options", fw_defs, fw_vals)
             return
 
-        print_line()
+        section("Framework core options")
         info("No framework options are registered.")
-        print_line()
 
     def _show_module_settings(self, attr, title, module_name):
         """Display module settings like exploit targets or auxiliary modes."""
