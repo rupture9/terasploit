@@ -9,7 +9,7 @@ from libs.apk.errors import AndroidSdkError
 class AndroidSdk:
     """Locate the Android SDK and its build tools."""
 
-    def __init__(self, sdk_dir=None, build_tools_version=None, compile_sdk=34):
+    def __init__(self, sdk_dir=None, build_tools_version=None, compile_sdk=35):
         self.sdk_dir = Path(sdk_dir or self._guess_sdk_dir())
         if not self.sdk_dir.is_dir():
             raise AndroidSdkError(f"Android SDK not found at {self.sdk_dir}")
