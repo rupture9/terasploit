@@ -7,6 +7,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc \
     libssl-dev \
     libffi-dev \
+    nasm \
+    llvm \
+    binutils \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt/terasploit

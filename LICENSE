@@ -1,28 +1,139 @@
-BSD 3-Clause License
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Terasploit
+Source: https://github.com/rupture9/terasploit
 
-Copyright (c) 2026, Rupture9
+Files: *
+Copyright: 2026, Rupture9
+License: BSD-3-Clause
 
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
+Files:
+ modules/auxiliary/scanner/mysql/mysql_login.py
+ modules/auxiliary/scanner/mysql/mysql_version.py
+ modules/auxiliary/scanner/smb/smb_ms17_010_doublepulsar.py
+ modules/encoder/generic/eicar.py
+ modules/encoder/x64/xor_dynamic.py
+ modules/encoder/x86/polymorphic_xor_additive_feedback.py
+ modules/exploit/linux/ftp/proftp_sreplace_buffer_overflow.py
+ modules/exploit/linux/ftp/proftp_telnet_iac_buffer_overflow.py
+ modules/exploit/linux/smtp/smtp_haraka_cmd_injection.py
+ modules/exploit/multi/handler.py
+ modules/exploit/multi/http/cpanel_whm_auth_bypass_rce.py
+ modules/exploit/multi/http/ivanti_epmm_rce_cve_2025_4427_4428.py
+ modules/exploit/multi/http/webdav_upload_php.py
+ modules/exploit/windows/smb/smb_doublepulsar_rce.py
+ modules/payload/adapters/cmd/unix/php_reverse_tcp.py
+ modules/payload/adapters/cmd/unix/python_reverse_tcp.py
+ modules/payload/singles/cmd/unix/interact.py
+ modules/payload/singles/generic/shell_bind_tcp.py
+ modules/payload/singles/generic/shell_reverse_tcp.py
+ modules/payload/singles/linux/aarch64/shell_reverse_tcp.py
+ modules/payload/singles/linux/x64/shell_bind_tcp.py
+ modules/payload/singles/linux/x64/shell_reverse_tcp.py
+ modules/payload/singles/linux/x86/shell_bind_tcp.py
+ modules/payload/singles/linux/x86/shell_reverse_tcp.py
+ modules/payload/singles/php/shell_reverse_tcp.py
+ modules/payload/singles/python/shell_reverse_tcp.py
+ modules/payload/singles/windows/aarch64/shell_reverse_tcp.py
+ modules/payload/singles/windows/x64/shell_bind_tcp.py
+ modules/payload/singles/windows/x64/shell_reverse_tcp.py
+ modules/payload/singles/windows/x86/format_drives_sod.py
+ modules/payload/singles/windows/x86/shell_bind_tcp.py
+ modules/payload/singles/windows/x86/shell_reverse_tcp.py
+ modules/payload/singles/windows/x86/spawn_msg_box.py
+ modules/payload/stagers/linux/aarch64/shell/reverse_tcp.py
+ modules/payload/stagers/linux/x64/shell/bind_tcp.py
+ modules/payload/stagers/linux/x64/shell/reverse_tcp.py
+ modules/payload/stagers/linux/x86/shell/bind_tcp.py
+ modules/payload/stagers/linux/x86/shell/reverse_tcp.py
+ modules/payload/stagers/php/shell/reverse_tcp.py
+ modules/payload/stagers/php/shell/spawn_shell_http.py
+ modules/payload/stagers/python/shell/reverse_tcp.py
+ modules/payload/stagers/windows/x64/shell/bind_tcp.py
+ modules/payload/stagers/windows/x64/shell/reverse_tcp.py
+ modules/payload/stagers/windows/x86/shell/bind_tcp.py
+ modules/payload/stagers/windows/x86/shell/reverse_tcp.py
+ modules/payload/stages/linux/aarch64/shell.py
+ modules/payload/stages/linux/x64/shell.py
+ modules/payload/stages/linux/x86/shell.py
+ modules/payload/stages/php/shell.py
+ modules/payload/stages/php/spawn.py
+ modules/payload/stages/python/shell.py
+ modules/payload/stages/windows/x64/shell.py
+ modules/payload/stages/windows/x86/shell.py
+ modules/post/multi/gather/env.py
+Comment:
+ Ported and/or adapted from the Metasploit Framework
+ (https://github.com/rapid7/metasploit-framework), which is itself
+ BSD-3-Clause licensed. Each file's own AUTHOR/REFERENCES fields
+ identify the specific original Metasploit module and contributor(s)
+ (including skape, egypt, hdm, sf, spoonm, tkmru, jduck, Crypto-Cat,
+ remmons-r7, vinicius-batistella, corelanc0d3r, and the Metasploit
+ Framework Contributors as a group) credited for that module.
+Copyright:
+ Rapid7, Inc. and Metasploit Framework contributors
+ 2026, Rupture9 (Terasploit port/adaptation)
+License: BSD-3-Clause
 
-1. Redistributions of source code must retain the above copyright notice, this
-   list of conditions and the following disclaimer.
+Files: modules/payload/singles/windows/x86/pwned_speech.py
+Comment:
+ Sourced from https://www.exploit-db.com/sploits/w32-speaking-shellcode.zip
+ and adapted into a Terasploit payload module. The original file carries
+ its own BSD-3-Clause copyright header, reproduced below in the
+ Copyright field's attached notice.
+Copyright: 2009-2010, Berend-Jan "SkyLined" Wever <berendjanwever@gmail.com>
+License: BSD-3-Clause
 
-2. Redistributions in binary form must reproduce the above copyright notice,
-   this list of conditions and the following disclaimer in the documentation
-   and/or other materials provided with the distribution.
+Files: data/gradle/gradle-8.9/*
+Comment:
+ Unmodified, redistributed Gradle build-tool distribution, provisioned
+ by scripts/install-dependencies.sh for Android payload/module builds.
+ Full upstream license and notice texts are shipped alongside it at
+ data/gradle/gradle-8.9/LICENSE and data/gradle/gradle-8.9/NOTICE.
+Copyright: Gradle Inc. and contributors
+License: Apache-2.0
 
-3. Neither the name of the copyright holder nor the names of its
-   contributors may be used to endorse or promote products derived from
-   this software without specific prior written permission.
+License: BSD-3-Clause
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions are met:
+ .
+ 1. Redistributions of source code must retain the above copyright notice,
+ this list of conditions and the following disclaimer.
+ .
+ 2. Redistributions in binary form must reproduce the above copyright
+ notice, this list of conditions and the following disclaimer in the
+ documentation and/or other materials provided with the distribution.
+ .
+ 3. Neither the name of the copyright holder nor the names of its
+ contributors may be used to endorse or promote products derived from
+ this software without specific prior written permission.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+ FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ .
+ The complete text of the BSD 3-Clause License, standalone, can also be
+ found in "COPYING".
 
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
-FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+License: Apache-2.0
+ Licensed under the Apache License, Version 2.0 (the "License"); you may
+ not use this file except in compliance with the License. You may obtain
+ a copy of the License at
+ .
+   http://www.apache.org/licenses/LICENSE-2.0
+ .
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+ WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+ License for the specific language governing permissions and limitations
+ under the License.
+ .
+ On Debian systems, and in this distribution, the complete text of the
+ Apache License, Version 2.0 can be found in
+ "data/gradle/gradle-8.9/LICENSE".

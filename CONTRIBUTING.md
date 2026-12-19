@@ -4,7 +4,7 @@ Thank you for your interest in contributing. This document covers the developmen
 
 ## Before You Start
 
-- Open an issue before wokring on significant changes. This prevents duplicate effort and allows the direction to be agreed on before code is written.
+- Open an issue before working on significant changes. This prevents duplicate effort and allows the direction to be agreed on before code is written.
 - Small fixes (typos, documentation, single-file bug fixes) do not need a prior issue.
 - All contributions must be for authorized security testing and educational research purposes. See [SECURITY.md](.github/SECURITY.md) for the project's scope policy.
 
@@ -13,24 +13,32 @@ Thank you for your interest in contributing. This document covers the developmen
 **Requirements:** Python 3.14+
 
 ```bash
-# Install dependencies
-sudo apt install python3-impacket python3-paramiko
-
-# Install requirements for development, be careful with --break-system-packages
-sudo apt install python3-ruff
-python3 -m pip install pyright --break-system-packages
-
 # Clone the repository
 git clone https://github.com/rupture9/terasploit.git
 cd terasploit
 
-# Test if the framework is running without errors
-./teraconsole -v
+# Install the framework runtime and its declared dependencies
+./scripts/install-dependencies.sh
 
-# Check codebase
+# Load the configured tool paths in the current shell
+source ~/.profile
+
+# Install development tools into the selected Python interpreter
+pip install ruff pyright --break-system-packages
+
+# Verify the framework entry point
+teraconsole --version
+
+# Check the codebase
 ruff check .
 pyright
 ```
+
+The installer supports the Linux package-manager families documented in the
+[installation guide](README.md#supported-linux-distributions). It also provisions
+the framework's Java and Android build toolchain. Contributors who only need
+the Python runtime can skip that installer and run `pip install -e .` with a
+Python 3.14+ interpreter.
 
 ## Code Standards
 
@@ -59,8 +67,10 @@ Framework changes are modifications to anything under `terasploit/`, `libs/`, `e
 
 ## Submitting a New Module
 
-New modules go under `modules/` and are discovered automatically at startup —
-no registration step is needed.
+New modules go under `modules/`. The module index discovers their paths at
+startup, and the metadata registry synchronizes their static metadata without
+importing each module. Modules are imported when selected or otherwise loaded;
+no manual registration step is needed.
 
 1. Place the file in the correct category subdirectory under `modules/`.
 2. Name the class exactly `TerasploitModule`.
