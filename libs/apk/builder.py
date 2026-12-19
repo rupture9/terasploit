@@ -26,7 +26,7 @@ class ApkBuilder:
         package_name=None,
         sdk_dir=None,
         build_tools_version=None,
-        compile_sdk=34,
+        compile_sdk=35,
         min_sdk=24,
         target_sdk=34,
         out_dir="dist",
