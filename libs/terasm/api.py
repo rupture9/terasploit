@@ -1,162 +1,209 @@
-import ctypes
-import re
-from collections.abc import Mapping
+import shutil
+import warnings
+from pathlib import Path
 
-# Import the Terasm abstractions
-from libs.terasm.package import (
-    CPU,
-    TA_ARCH_ARM,
-    TA_ARCH_ARM64,
-    TA_ARCH_EVM,
-    TA_ARCH_HEXAGON,
-    TA_ARCH_MIPS,
-    TA_ARCH_PPC,
-    TA_ARCH_SPARC,
-    TA_ARCH_SYSTEMZ,
-    # Architectures
-    TA_ARCH_X86,
-    # Modes
-    TA_MODE_16,
-    TA_MODE_32,
-    TA_MODE_64,
-    TA_MODE_ARM,
-    TA_MODE_MICRO,
-    TA_MODE_MIPS3,
-    TA_MODE_MIPS32,
-    TA_MODE_MIPS32R6,
-    TA_MODE_MIPS64,
-    TA_MODE_THUMB,
-    TA_MODE_V8,
-    TA_MODE_V9,
-    TA_OPT_SYNTAX_ATT,
-    TA_OPT_SYNTAX_GAS,
-    # Syntax Options
-    TA_OPT_SYNTAX_INTEL,
-    TA_OPT_SYNTAX_MASM,
-    TA_OPT_SYNTAX_NASM,
-    TA_OPT_SYNTAX_RADIX16,
+from libs.terasm.assembler import (
     Assembler,
+    EncodedData,
     TerasmError,
 )
-from terasploit.ui.printf import print_line
+from libs.terasm.cpu import CPU
 
 
 class Terasm:
-    """A wrapper around the terasm Assembler to facilitate easy shellcode generation for the Terasploit terasploit."""
+    """Assemble source code with NASM or LLVM MC."""
 
-    # Comprehensive mapping of all supported Keystone architectures.
-    ARCH_MAP: Mapping[str, int] = {
-        "x86": TA_ARCH_X86,
-        "arm": TA_ARCH_ARM,
-        "arm64": TA_ARCH_ARM64,
-        "mips": TA_ARCH_MIPS,
-        "ppc": TA_ARCH_PPC,
-        "sparc": TA_ARCH_SPARC,
-        "systemz": TA_ARCH_SYSTEMZ,
-        "hexagon": TA_ARCH_HEXAGON,
-        "evm": TA_ARCH_EVM,
-    }
+    arches = frozenset({"x86", "arm", "arm64", "mips", "ppc", "sparc", "systemz", "hexagon"})
+    backends = frozenset({"nasm", "llvm"})
 
-    MODE_MAP: Mapping[str, int] = {
-        "16": TA_MODE_16,
-        "32": TA_MODE_32,
-        "64": TA_MODE_64,
-        "arm": TA_MODE_ARM,
-        "thumb": TA_MODE_THUMB,
-        "micro": TA_MODE_MICRO,
-        "mips3": TA_MODE_MIPS3,
-        "mips32r6": TA_MODE_MIPS32R6,
-        "mips32": TA_MODE_MIPS32,
-        "mips64": TA_MODE_MIPS64,
-        "v8": TA_MODE_V8,
-        "v9": TA_MODE_V9,
-    }
-
-    SYNTAX_MAP: Mapping[str, int] = {
-        "intel": TA_OPT_SYNTAX_INTEL,
-        "att": TA_OPT_SYNTAX_ATT,
-        "nasm": TA_OPT_SYNTAX_NASM,
-        "masm": TA_OPT_SYNTAX_MASM,
-        "gas": TA_OPT_SYNTAX_GAS,
-        "radix16": TA_OPT_SYNTAX_RADIX16,
-    }
-
-    def __init__(self, arch: str, mode: int, syntax: str = "intel", endian: str = "le"):
-        """Initialise the assembler with the given CPU architecture settings."""
-        self.arch_str = arch
+    def __init__(
+        self,
+        arch: str,
+        mode: int,
+        backend: str = "nasm",
+        endian: str = "le",
+    ) -> None:
+        """Initialize an assembler for the requested architecture and backend."""
+        self.arch = arch.lower()
         self.mode = mode
-        self.syntax_str = syntax
-        self.endian_str = endian
+        self.backend = backend.lower()
+        self.endian = endian.lower()
 
-        # Determine the CPU configuration
-        # Assuming CPU class methods like CPU.x86(), CPU.arm(), etc.
-        self.cpu = self._get_cpu_config()
+        self._validate_configuration()
+        self.cpu = self._make_cpu()
         self.assembler = Assembler(self.cpu)
+        self._warn_if_toolchain_missing()
 
-    def _get_cpu_config(self) -> CPU:
-        """Map strings to terasm CPU configuration."""
-        if self.arch_str == "x86":
-            return CPU.x86(self.mode, syntax=self.syntax_str)
-        if self.arch_str == "arm":
-            return CPU.arm(thumb=self.mode == 16)
+    def _validate_configuration(self) -> None:
+        """Validate architecture, backend, byte order, and backend compatibility."""
+        if self.arch not in self.arches:
+            raise TerasmError(
+                "unsupported-architecture",
+                message=f"Unsupported architecture: {self.arch}",
+            )
+        if self.backend not in self.backends:
+            raise TerasmError(
+                "unsupported-backend",
+                message=f"Unsupported backend: {self.backend}. Choose 'nasm' or 'llvm'.",
+            )
+        if self.endian not in ("le", "be"):
+            raise ValueError("endian must be 'le' or 'be'")
 
-        raise ValueError(f"Unsupported architecture/configuration: {self.arch_str}")
+        expected_backend = "nasm" if self.arch == "x86" else "llvm"
+        if self.backend != expected_backend:
+            raise TerasmError(
+                "backend-architecture-mismatch",
+                message=(f"{self.arch} uses the {expected_backend} backend; {self.backend} cannot assemble this target."),
+            )
 
-    def assemble_string(self, asm_code: str) -> bytes:
-        """Assemble a string of instructions using the terasm Assembler."""
+    def _make_cpu(self) -> CPU:
+        """Create the CPU configuration for the selected architecture."""
+        factories = {
+            "x86": lambda: CPU.x86(self.mode, syntax="nasm"),
+            "arm": self._make_arm_cpu,
+            "arm64": self._make_arm64_cpu,
+            "mips": lambda: CPU.mips(
+                bits=self.mode,
+                big_endian=self.endian == "be",
+            ),
+            "ppc": lambda: CPU.ppc(
+                bits=self.mode,
+                big_endian=self.endian == "be",
+            ),
+            "sparc": lambda: CPU.sparc(bits=self.mode),
+            "systemz": self._make_systemz_cpu,
+            "hexagon": self._make_hexagon_cpu,
+        }
+
+        factory = factories.get(self.arch)
+        if factory is None:
+            raise TerasmError(
+                "unsupported-architecture",
+                message=f"Unsupported architecture: {self.arch}",
+            )
+
+        return factory()
+
+    def _make_arm_cpu(self) -> CPU:
+        """Create an ARM or Thumb CPU configuration."""
+        if self.mode not in (16, 32):
+            raise ValueError("ARM mode must be 16 (Thumb) or 32 (ARM)")
+
+        return CPU.arm(
+            thumb=self.mode == 16,
+            big_endian=self.endian == "be",
+        )
+
+    def _make_arm64_cpu(self) -> CPU:
+        """Create an AArch64 CPU configuration."""
+        if self.mode != 64:
+            raise ValueError("AArch64 mode must be 64")
+
+        return CPU.arm64()
+
+    def _make_systemz_cpu(self) -> CPU:
+        """Create a 64-bit SystemZ CPU configuration."""
+        if self.mode != 64:
+            raise ValueError("SystemZ mode must be 64")
+
+        return CPU.systemz()
+
+    def _make_hexagon_cpu(self) -> CPU:
+        """Create a 32-bit Hexagon CPU configuration."""
+        if self.mode != 32:
+            raise ValueError("Hexagon mode must be 32")
+
+        return CPU.hexagon()
+
+    def _warn_if_toolchain_missing(self) -> None:
+        """Warn when the selected assembler backend lacks required executables."""
+        versions = range(22, 13, -1)
+        if self.backend == "nasm":
+            missing = [] if shutil.which("nasm") else ["nasm"]
+            install_hint = "sudo apt install nasm"
+        else:
+            missing = []
+
+            llvm_mc_found = shutil.which("llvm-mc") or any(shutil.which(f"llvm-mc-{version}") for version in versions)
+            if not llvm_mc_found:
+                missing.append("llvm-mc")
+
+            llvm_objcopy_found = shutil.which("llvm-objcopy") or any(shutil.which(f"llvm-objcopy-{version}") for version in versions)
+            if not llvm_objcopy_found and not shutil.which("objcopy"):
+                missing.append("llvm-objcopy (or objcopy)")
+
+            install_hint = "sudo apt install llvm"
+        if missing:
+            warnings.warn(
+                f"Terasm {self.backend} backend is not ready: "
+                f"missing {', '.join(missing)}. "
+                f"Install the required toolchain ({install_hint}). "
+                "Assembly will fail until it is installed.",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+
+    def assemble(self, asm_code: str | bytes, addr: int = 0) -> bytes:
+        """Assemble source code and return raw machine-code bytes."""
+        return self.assembler.asm(asm_code, addr=addr).data
+
+    def assemble_result(self, asm_code: str | bytes, addr: int = 0) -> EncodedData:
+        """Assemble source code and return its encoded-data result."""
+        return self.assembler.asm(asm_code, addr=addr)
+
+    def assemble_string(self, asm_code: str | bytes) -> bytes:
+        """Assemble source code using the compatibility interface."""
+        return self.assemble(asm_code)
+
+    def assemble_file(
+        self,
+        filepath: str | Path,
+        fmt: str = "hex",
+        addr: int = 0,
+    ) -> str:
+        """Read, assemble, and format an assembly source file."""
+        path = Path(filepath)
         try:
-            # Using the terasm.Assembler.assemble method
-            result = Assembler.assemble(self.cpu, asm_code)
-            return result.data
+            source = path.read_text(encoding="utf-8")
+        except OSError as exc:
+            raise TerasmError(
+                "file-read-failed",
+                message=f"Unable to read assembly file {path}: {exc}",
+            ) from exc
 
-        except TerasmError as e:
-            print_line(f"[-] Assembly Error: {e}")
-            return b""
-
-    def assemble_file(self, filepath: str, fmt: str = "hex") -> str:
-        """Read and assemble instructions from file."""
-        try:
-            with open(filepath, encoding="UTF-8") as f:
-                lines = [line.strip() for line in f if line.strip() and not line.startswith("#")]
-
-            raw_bytes = self.assemble_string("; ".join(lines))
-            return self.format_output(raw_bytes, fmt) if raw_bytes else ""
-
-        except FileNotFoundError:
-            print_line(f"[-] File not found: {filepath}")
-            return ""
-
-    def assemble(self, asm_code: str, addr: int = 0) -> bytes:
-        """Entry point."""
-        try:
-            asm = Terasm._strip_asm_comments(asm_code) if self.syntax_str in ("intel") else asm_code
-            result = Assembler.assemble(self.cpu, asm, addr)
-            return result.data
-
-        except TerasmError as e:
-            print_line(f"[-] Assembly Error: {e}")
-            return b""
+        return self.format_output(self.assemble(source, addr=addr), fmt)
 
     @staticmethod
     def format_output(data: bytes, fmt: str = "hex") -> str:
-        """Format raw bytes to desired output format."""
+        """Format machine-code bytes as hexadecimal, C escapes, or Python bytes."""
         if fmt == "c":
-            return "".join([f"\\x{b:02x}" for b in data])
+            return "".join(f"\\x{byte:02x}" for byte in data)
         if fmt == "python":
-            hex_part = "".join([f"\\x{b:02x}" for b in data])
-            return f'shellcode = b"{hex_part}"'
-        return data.hex()
+            escaped = "".join(f"\\x{byte:02x}" for byte in data)
+            return f'shellcode = b"{escaped}"'
+        if fmt == "hex":
+            return data.hex()
+
+        raise ValueError(f"Unsupported output format: {fmt}")
 
     @staticmethod
-    def _strip_asm_comments(asm: str) -> str:
-        """Remove ; comments from assembly lines."""
-        lines = asm.splitlines()
-        cleaned = [re.sub(r";.*$", "", line).rstrip() for line in lines]
-        return "\n".join([line for line in cleaned if line])
+    def cstring_asm(value: str) -> str:
+        """Convert a string into a NUL-terminated NASM byte directive."""
+        data = value.encode("utf-8") + b"\x00"
+        values = ", ".join(f"0x{byte:02x}" for byte in data)
+        return f"db {values}"
 
-    @staticmethod
-    def cstring_asm(text: str) -> str:
-        """Convert a Python string into a NASM `db` directive of hex byte values, NUL-terminated."""
-        buf = ctypes.create_string_buffer(text.encode("utf-8"))
-        hex_bytes = ", ".join(f"0x{b:02x}" for b in bytes(buf))
-        return f"db {hex_bytes}"
+    def close(self) -> None:
+        """Close the underlying assembler."""
+        self.assembler.close()
+
+    def __enter__(self) -> Terasm:
+        """Return this assembler as a context manager."""
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        """Close the assembler when leaving its context."""
+        self.close()
+
+
+__all__ = ["CPU", "Assembler", "EncodedData", "Terasm", "TerasmError"]
