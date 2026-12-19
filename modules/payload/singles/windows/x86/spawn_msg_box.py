@@ -63,7 +63,6 @@ class TerasploitModule(Payload):
 
     def generate(self, ctx) -> bytes:
         """Generate Windows x86 shellcode that spawns message box."""
-
         # This implementation is tested in wine and its working.
 
         title = Terasm.cstring_asm(ctx.get_option("TITLE"))
@@ -71,7 +70,7 @@ class TerasploitModule(Payload):
 
         # Since user32 is a db directive in this payload, we will use cstring_asm
         # method to turn it into a proper db directive that terasm can recognize.
-        # terasm uses libkeystone.so
+        # terasm assembles via the external NASM/LLVM MC toolchain (see libs/terasm/assembler.py)
         user32 = Terasm.cstring_asm("user32.dll")
 
         opts = {"style": 0x00, "exitfunc": None}
